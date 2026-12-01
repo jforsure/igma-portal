@@ -2,7 +2,14 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/fireba
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 import { getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 // Replace with your Firebase project's web config (Firebase Console > Project settings).
-const firebaseConfig = { apiKey:"REPLACE_ME", authDomain:"REPLACE_ME", projectId:"REPLACE_ME", storageBucket:"REPLACE_ME", messagingSenderId:"REPLACE_ME", appId:"REPLACE_ME" };
+const firebaseConfig = {
+  apiKey: "AIzaSyBvEnJquBEjVr3-jriDFia40Od7wkNtdd0",
+  authDomain: "igma-portal-954bd.firebaseapp.com",
+  projectId: "igma-portal-954bd",
+  storageBucket: "igma-portal-954bd.firebasestorage.app",
+  messagingSenderId: "1062483018148",
+  appId: "1:1062483018148:web:1a5523a18d3df6d1d04131"
+};
 const ADMIN_EMAIL="jamesgabriel.magtoto@smcb.igma.edu";
 const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
 const $=id=>document.getElementById(id), msg=s=>$("message").textContent=s;
