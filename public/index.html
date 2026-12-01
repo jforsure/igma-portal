@@ -1,4 +1,573 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IgMa Portal</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@800;900&display=swap" rel="stylesheet"><style>
-*{box-sizing:border-box}body{margin:0;color:#124f70;font-family:'DM Sans',sans-serif;background:linear-gradient(125deg,#b8ece8,#d7f1f0 55%,#f7e9c8);min-height:100vh}.hide{display:none!important}.wrap{max-width:1200px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px}.logo{font:900 24px Manrope;color:#104d70}.logo span,.gold{color:#f5ae27}nav,.user{background:#ffffff9c;border:1px solid #ffffffb8;border-radius:50px;padding:8px;backdrop-filter:blur(15px)}nav button{border:0;background:transparent;padding:10px 15px;border-radius:30px;color:#145574;font-weight:700}nav button.active{background:linear-gradient(110deg,#176b9a,#075273);color:white}.hero{margin:28px 0 20px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:3px;color:#3a9c99}.hero h1{font:900 clamp(35px,5vw,52px)/1.05 Manrope;margin:10px 0;letter-spacing:-2px}.hero h1 span{color:#f5ae27}.hero p{font-size:14px;color:#517b8c}.grid{display:grid;grid-template-columns:2fr 1fr;gap:20px}.summary{background:linear-gradient(115deg,#14688f,#07516e 55%,#38b7b5);color:white;border-radius:24px;padding:22px;display:flex;align-items:center;justify-content:space-between;gap:20px;box-shadow:0 14px 35px #176b9a26}.summary h3{margin:8px 0}.summary p{margin:0;color:#d7f3f1;font-size:13px}.stats{display:flex;gap:22px}.stat{text-align:center}.stat strong{display:block;font:800 26px Manrope;color:#f5ae27}.stat small{font-size:9px;letter-spacing:1px}.sectionhead{display:flex;justify-content:space-between;margin:22px 0 12px}.sectionhead h2,.panel h2{font:800 18px Manrope;margin:0}.projects{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel,.project{background:#ffffffa8;border:1px solid #ffffffb8;border-radius:22px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 12px 30px #176b9a0b}.project{min-height:140px}.tag{font-size:9px;letter-spacing:2px;font-weight:800;color:#429e9a}.project h3{margin:9px 0 4px;font-size:15px}.project p,.update p{font-size:12px;color:#527b8c}.pts{float:right;background:#fff3d6;color:#94650d;padding:5px 9px;border-radius:12px;font-size:11px;font-weight:800}.bar{height:6px;background:#d4e8e9;border-radius:10px;margin:14px 0 7px}.bar span{height:100%;display:block;background:linear-gradient(90deg,#12638b,#48c1bb);border-radius:10px}.footrow{display:flex;justify-content:space-between;font-size:11px;color:#527b8c}.rankrow{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ffffffa8}.ranknum{background:#f8e5ae;border-radius:10px;padding:7px 10px;font-weight:900}.person{flex:1;font-size:12px;font-weight:700}.person small{display:block;color:#628398}.score{font-size:12px;font-weight:900}.update{padding:12px 0;border-bottom:1px solid #ffffffa8}.update small{font-size:9px;letter-spacing:2px;font-weight:900;color:#459c9c}.update h3{font-size:13px;margin:5px 0}.update p{margin:0;line-height:1.5}footer{text-align:center;font-size:10px;letter-spacing:3px;font-weight:800;color:#507b8d;margin:30px}.authbox{max-width:440px;margin:10vh auto;background:#ffffffb8;border:1px solid white;border-radius:28px;padding:32px;box-shadow:0 20px 60px #125a7d17;backdrop-filter:blur(20px)}label{display:block;font-weight:700;margin:14px 0 6px}input{width:100%;padding:13px;border:1px solid #b9d9dd;border-radius:14px;background:#ffffffc9;font:inherit}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.actions button{border:0;border-radius:14px;padding:12px 16px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(110deg,#176b9a,#075273);color:white}.secondary{background:#f5ae27;color:#194e68}.message{font-size:13px;color:#56798a;margin-top:14px;overflow-wrap:anywhere}@media(max-width:850px){.grid{grid-template-columns:1fr}.top{flex-wrap:wrap}nav{order:3;width:100%;text-align:center}.summary{flex-wrap:wrap}.stats{width:100%;justify-content:space-around}}@media(max-width:520px){.projects{grid-template-columns:1fr}.wrap{padding:16px}}
-</style></head><body><div id="auth" class="authbox"><div class="logo">IgMa<span>+</span></div><h1 style="font:900 30px Manrope">Access your IgMa Account</h1><p>Sign in or request a member account.</p><label>Email</label><input id="email" type="email"><label>Password</label><input id="password" type="password"><div class="actions"><button class="primary" id="signin">Sign in</button><button class="secondary" id="register">Request account</button><button class="primary" id="google">Google sign-in</button></div><button id="reset" style="margin-top:15px;border:0;background:none;color:#124f70">Forgot password?</button><div class="message" id="message"></div></div>
-<div id="dashboard" class="hide"><div class="wrap"><header class="top"><div class="logo">IgMa<span>+</span></div><nav><button class="active">Overview</button><button>Projects</button><button>Leaderboard</button><button>Department</button></nav><div class="user"><span id="avatar">M</span> <span id="userName">Member</span> <button id="logout" style="border:0;background:none;color:#125a7d">↪</button></div></header><section class="hero"><div class="eyebrow">MEMBER PORTAL · 2026</div><h1>Welcome back,<br><span id="welcomeName">Member.</span></h1><p>Your work, your wins, your team's momentum — all in one place.</p></section><div class="grid"><div><section class="summary"><div><div class="eyebrow" style="color:#b9eeea">YOUR CONTRIBUTION THIS YEAR</div><h3>You're making things happen.</h3><p id="profile">Keep creating meaningful work with your department.</p></div><div class="stats"><div class="stat"><strong id="completed">0</strong><small>COMPLETED</small></div><div class="stat"><strong id="progressCount">0</strong><small>IN PROGRESS</small></div><div class="stat"><strong id="points">0</strong><small>POINTS</small></div></div></section><div class="sectionhead"><h2>My projects</h2><button>View all →</button></div><div id="projects" class="projects"></div><div id="adminnote" class="message"></div></div><div><section class="panel"><h2>🏆 Leaderboard <span style="float:right;font-size:11px;color:#528399">This month</span></h2><div id="leaderboard">Loading…</div></section><section class="panel" style="margin-top:14px"><h2>📣 Department updates</h2><div id="announcements"><div class="update"><small>WELCOME</small><h3>Welcome to IgMa Portal!</h3><p>Updates will appear here.</p></div></div></section></div></div><footer>IgMa · CREATE WITH PURPOSE</footer></div></div><script type="module" src="./app.js"></script></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IgMa Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --navy: #073e56;
+  --blue: #16739a;
+  --teal: #2995b2;
+  --gold: #f5a623;
+  --white: #ffffff;
+  --gray: #6b7280;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--navy);
+  font-family: 'Inter', sans-serif;
+}
+
+.hide { display: none !important; }
+
+button {
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+#auth {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(135deg,#d6f3f1,#b8e1e8,#f7e9c9);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 38px;
+  border-radius: 24px;
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 18px 60px rgba(7,62,86,.12);
+}
+
+.logo {
+  font-family: Montserrat, sans-serif;
+  font-weight: 900;
+  font-size: 28px;
+  letter-spacing: -1px;
+}
+
+.logo span { color: var(--gold); }
+
+.login-card h1 {
+  font-size: 28px;
+  margin-top: 28px;
+}
+
+.login-card p { color: #6b7280; }
+
+.login-card label {
+  display: block;
+  margin-top: 18px;
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d5e2e8;
+  border-radius: 12px;
+  font-size: 15px;
+}
+
+.login-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.btn {
+  padding: 13px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  background: var(--navy);
+  color: white;
+}
+
+.btn.gold { background: var(--gold); color: var(--navy); }
+.btn:hover { opacity: .88; }
+
+#message {
+  margin-top: 16px;
+  color: #b45309;
+  overflow-wrap: anywhere;
+}
+
+/* MAIN DASHBOARD */
+
+#dashboard {
+  min-height: 100vh;
+  display: flex;
+}
+
+.sidebar {
+  width: 78px;
+  background: linear-gradient(180deg,#07516c,#176f91);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26px 0;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 5;
+}
+
+.sidebar-logo {
+  color: white;
+  font-size: 22px;
+  font-weight: 900;
+  font-family: Montserrat, sans-serif;
+}
+
+.sidebar-logo span { color: var(--gold); }
+
+.nav-icons {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.nav-icon {
+  color: white;
+  font-size: 25px;
+  text-align: center;
+  text-decoration: none;
+  opacity: .92;
+}
+
+.nav-icon:hover { opacity: .65; }
+
+.logout-icon {
+  color: white;
+  font-size: 26px;
+  background: none;
+  margin-top: auto;
+}
+
+.main {
+  margin-left: 78px;
+  width: calc(100% - 78px);
+  padding: 42px 34px 34px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0,1.65fr) minmax(270px,1fr);
+  gap: 28px;
+  max-width: 1700px;
+  margin: auto;
+}
+
+.welcome-label {
+  font-size: 10px;
+  letter-spacing: 5px;
+  color: #687783;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.welcome-heading {
+  font-family: Montserrat, sans-serif;
+  font-weight: 900;
+  font-size: clamp(34px,4vw,65px);
+  letter-spacing: -2px;
+  text-transform: uppercase;
+  line-height: 1.04;
+  margin: 0;
+}
+
+.welcome-heading .gold-text { color: var(--gold); }
+
+.greeting {
+  font-size: 15px;
+  color: #444;
+  margin: 8px 0 26px;
+}
+
+.tagline {
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: #64717b;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.gradient-card {
+  background: linear-gradient(115deg,#2784a8,#07506d 85%);
+  color: white;
+  border-radius: 20px;
+  box-shadow: 0 10px 28px rgba(5,70,95,.09);
+}
+
+.summary-card {
+  min-height: 145px;
+  padding: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.summary-copy { flex: 1; min-width: 180px; }
+
+.summary-copy small {
+  letter-spacing: 3px;
+  font-size: 9px;
+  text-transform: uppercase;
+  opacity: .8;
+}
+
+.summary-copy h3 { margin: 12px 0 6px; font-size: 21px; }
+.summary-copy p { margin: 0; font-size: 13px; opacity: .85; }
+
+.stats {
+  display: flex;
+  gap: 24px;
+  text-align: center;
+}
+
+.stat strong {
+  display: block;
+  font-size: 30px;
+  color: var(--gold);
+  font-family: Montserrat,sans-serif;
+}
+
+.stat small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 5px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 32px 4px 14px;
+}
+
+.section-head h2 {
+  font-family: Montserrat,sans-serif;
+  font-weight: 900;
+  font-size: 23px;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 13px;
+}
+
+.project-card {
+  min-height: 205px;
+  padding: 22px;
+  border-radius: 18px;
+  background: linear-gradient(135deg,#2785a9,#064c68);
+  color: white;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.project-card:nth-child(even) {
+  background: linear-gradient(135deg,#176f91,#064660);
+}
+
+.project-card h3 {
+  margin: 8px 0;
+  font-size: 19px;
+}
+
+.project-card p {
+  color: rgba(255,255,255,.8);
+  font-size: 12px;
+}
+
+.project-card small {
+  letter-spacing: 2px;
+  font-size: 9px;
+  text-transform: uppercase;
+  opacity: .8;
+}
+
+.points-badge {
+  display: inline-block;
+  color: var(--navy);
+  background: #ffdf91;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  width: fit-content;
+}
+
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.panel {
+  background: #fff;
+  border: 1px solid #e5edf0;
+  border-radius: 22px;
+  padding: 26px;
+  box-shadow: 0 12px 35px rgba(7,62,86,.06);
+}
+
+.panel h2 {
+  font-family: Montserrat,sans-serif;
+  font-size: 21px;
+  margin: 0 0 20px;
+}
+
+.panel-gradient {
+  background: linear-gradient(145deg,#e6f4f5,#fff);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid #e5edf0;
+}
+
+.row:last-child { border-bottom: none; }
+
+.row span { font-weight: 700; font-size: 13px; }
+
+.row strong { font-size: 14px; }
+
+.row small {
+  display: block;
+  font-size: 11px;
+  color: #73818a;
+  margin-top: 4px;
+}
+
+#profile {
+  font-size: 13px;
+  color: #687783;
+  margin: 15px 0;
+}
+
+#leaderboard:empty::after {
+  content: "Leaderboard entries will appear here.";
+  color: #6b7280;
+}
+
+#projects:empty::after {
+  content: "Your projects will appear here.";
+  color: #6b7280;
+}
+
+#adminnote {
+  font-size: 13px;
+  color: #0b6b48;
+}
+
+.announcement {
+  border-bottom: 1px solid #e1e9ed;
+  padding: 16px 0;
+}
+
+.announcement:last-child { border-bottom: none; }
+
+.announcement small {
+  letter-spacing: 2px;
+  color: #399a98;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.announcement h3 { font-size: 15px; margin: 8px 0; }
+.announcement p { font-size: 12px; color: #6b7280; line-height: 1.6; }
+
+.footer-logo {
+  font-family: Montserrat,sans-serif;
+  font-weight: 900;
+  font-size: 32px;
+  text-align: right;
+  margin-top: 35px;
+  color: #075477;
+}
+
+.footer-logo span { color: var(--gold); }
+
+@media(max-width:950px) {
+  .main { padding: 30px 20px; }
+  .layout { grid-template-columns: 1fr; }
+  .right-column { display: grid; grid-template-columns: 1fr 1fr; }
+}
+
+@media(max-width:600px) {
+  .sidebar { width: 58px; }
+  .main { margin-left: 58px; width: calc(100% - 58px); padding: 24px 14px; }
+  .layout { display: block; }
+  .welcome-heading { font-size: 35px; }
+  .summary-card { padding: 20px; }
+  .stats { gap: 12px; width: 100%; justify-content: space-between; }
+  .stat strong { font-size: 24px; }
+  .project-grid { grid-template-columns: 1fr; }
+  .right-column { display: flex; margin-top: 24px; }
+  .section-head h2 { font-size: 18px; }
+  .panel { padding: 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<section id="auth">
+  <div class="login-card">
+    <div class="logo">IgMa<span>+</span></div>
+    <h1>Access your IgMa Account</h1>
+    <p>Sign in or request a member account.</p>
+
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="Enter your email">
+
+    <label for="password">Password</label>
+    <input id="password" type="password" placeholder="Enter your password">
+
+    <div class="login-buttons">
+      <button class="btn" id="signin">Sign in</button>
+      <button class="btn gold" id="register">Request account</button>
+      <button class="btn" id="google">Google sign-in</button>
+    </div>
+
+    <p id="reset" style="cursor:pointer;color:#075477">Forgot password?</p>
+    <div id="message"></div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="hide">
+
+  <aside class="sidebar">
+    <div class="sidebar-logo">I<span>+</span></div>
+
+    <div class="nav-icons">
+      <a class="nav-icon" href="#home" title="Home">⌂</a>
+      <a class="nav-icon" href="#projects-section" title="Projects">▥</a>
+      <a class="nav-icon" href="#updates" title="Updates">▤</a>
+    </div>
+
+    <button id="logout" class="logout-icon" title="Sign out">⇥</button>
+  </aside>
+
+  <main class="main">
+    <div class="layout">
+
+      <!-- LEFT COLUMN -->
+      <div id="home">
+
+        <div class="welcome-label">User Portal · IgMa</div>
+
+        <h1 class="welcome-heading">
+          Welcome back,<br>
+          <span id="welcomeName" class="gold-text">Member.</span>
+        </h1>
+
+        <p class="greeting">PRAISED BE JESUS AND MARY!</p>
+
+        <div class="tagline">Your work, your wins, your team's momentum — all in one place.</div>
+
+        <div class="gradient-card summary-card">
+          <div class="summary-copy">
+            <small>Your contribution</small>
+            <h3>Keep creating meaningful work.</h3>
+            <p id="profile">Loading your profile...</p>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <strong id="completedStat">0</strong>
+              <small>Completed</small>
+            </div>
+            <div class="stat">
+              <strong id="progressStat">0</strong>
+              <small>In progress</small>
+            </div>
+            <div class="stat">
+              <strong id="pointsStat">0</strong>
+              <small>Points</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head" id="projects-section">
+          <h2>My Projects</h2>
+        </div>
+
+        <div id="projects" class="project-grid">
+          <p>Loading projects...</p>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="right-column">
+
+        <div class="panel panel-gradient">
+          <h2>🏆 Leaderboard</h2>
+          <div id="leaderboard">Loading leaderboard...</div>
+        </div>
+
+        <div class="panel" id="updates">
+          <h2>📣 Department Updates</h2>
+
+          <div class="announcement">
+            <small>IGMA · PORTAL</small>
+            <h3>Welcome to IgMa Portal!</h3>
+            <p>Your projects, achievements and department progress will be displayed here.</p>
+          </div>
+
+          <div class="announcement">
+            <small>YOUR JOURNEY</small>
+            <h3>Keep creating with purpose.</h3>
+            <p>Every contribution matters. Your completed projects and earned points help celebrate the work of our members.</p>
+          </div>
+
+          <div id="adminnote"></div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="footer-logo">IGMA<span>+</span></div>
+  </main>
+</section>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
