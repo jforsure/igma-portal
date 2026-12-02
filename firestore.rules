@@ -8,56 +8,62 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function admin() {
+    function isAdmin() {
       return signedIn()
-        && request.auth.token.email == "jamesgabriel.magtoto@smcb.igma.edu";
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.role == "admin";
     }
 
-    function approved() {
-      return signedIn()
-        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.approved == true;
-    }
+    match /members/{memberId} {
+      allow read: if signedIn()
+        && (isAdmin() || request.auth.uid == memberId);
 
-    match /members/{uid} {
+      allow create: if false;
 
-      allow create: if signedIn()
-        && request.auth.uid == uid
-        && request.resource.data.role == "member"
-        && request.resource.data.approved == false
-        && request.resource.data.points == 0;
-
-      allow read: if admin()
-        || (signedIn() && request.auth.uid == uid);
-
-      allow update: if admin()
+      allow update: if isAdmin()
         || (
           signedIn()
-          && request.auth.uid == uid
+          && request.auth.uid == memberId
+          && request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(["name"])
           && request.resource.data.role == resource.data.role
-          && request.resource.data.approved == resource.data.approved
           && request.resource.data.points == resource.data.points
-          && request.resource.data.department == resource.data.department
           && request.resource.data.email == resource.data.email
+          && request.resource.data.department == resource.data.department
         );
 
-      allow delete: if admin();
+      allow delete: if isAdmin();
     }
 
-    match /projects/{id} {
-      allow read: if admin()
-        || (approved() && resource.data.memberUid == request.auth.uid);
+    match /projects/{projectId} {
+      allow read: if signedIn()
+        && (
+          isAdmin()
+          || resource.data.assignedUid == request.auth.uid
+        );
 
-      allow create, update, delete: if admin();
+      allow create, update, delete: if isAdmin();
     }
 
-    match /leaderboard/{uid} {
-      allow read: if approved() || admin();
-      allow create, update, delete: if admin();
+    match /events/{eventId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
     }
 
-    match /announcements/{id} {
-      allow read: if approved() || admin();
-      allow create, update, delete: if admin();
+    match /pointTransactions/{transactionId} {
+      allow read: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.memberUid == request.auth.uid
+        );
+
+      allow create: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if signedIn();
+      allow create, update, delete: if isAdmin();
     }
   }
 }
