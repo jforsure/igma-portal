@@ -3,963 +3,366 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
-<title>IGMA+ Member Portal</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07566a">
+<title>IGMA+ | Member Portal</title>
 <style>
-:root {
-  --teal:#07566a;
-  --teal2:#27869a;
-  --gold:#efa91d;
-  --navy:#102b42;
-  --muted:#829297;
-  --field:#e9effc;
-  --bg:#f5f8fa;
-  --border:#e5ebef;
-  --white:#fff;
-}
-
-* { box-sizing:border-box; }
-
-body {
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  color:#263b48;
-  background:var(--bg);
-}
-
-button,input,textarea,select { font:inherit; }
-button { cursor:pointer; }
-[hidden] { display:none!important; }
+:root{--teal:#07566a;--blue:#27869a;--gold:#efa91d;--navy:#102b42;--bg:#f4f7f9;--line:#e5ebef;--muted:#829297;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;color:#263b48;background:var(--bg)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+button:disabled{opacity:.6;cursor:wait}
+.brand{font-size:35px;font-weight:950;letter-spacing:-2px;color:var(--teal)}
+.brand span,.portal-brand span{color:var(--gold)}
+.primary{background:linear-gradient(100deg,var(--blue),var(--teal));border:0;border-radius:25px;color:white;padding:14px 25px;font-weight:bold}
+.message{font-size:12px;min-height:18px;margin:12px 0;overflow-wrap:anywhere}
 
 /* LOGIN */
+#loginScreen{min-height:100vh;background:white;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4%;padding:45px 6%;max-width:1500px;margin:auto}
+.login-form{max-width:540px;width:100%;margin:auto}
+.login-form .brand{margin-bottom:48px}
+.eyebrow{font-size:11px;letter-spacing:4px;color:#729a94;font-weight:bold}
+.login-form h1{font-size:clamp(38px,5vw,60px);line-height:1.04;letter-spacing:-2px;color:var(--teal);margin:18px 0}
+.sub{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:28px}
+.login-form label{display:block;font-size:12px;font-weight:bold;color:var(--teal);margin:17px 0 8px}
+.login-form input{width:100%;height:52px;border:1px solid var(--line);border-radius:12px;background:#eaf0fc;padding:0 15px;outline:none}
+.login-form input:focus{border-color:var(--blue)}
+.login-form .primary{width:100%;margin-top:23px}
+.forgot{display:block;margin-top:20px;color:var(--blue);font-size:13px;text-decoration:none;font-weight:bold}
+.logo-area{height:600px;display:flex;align-items:center;justify-content:center}
+.logo-area img{width:125%;height:125%;max-height:650px;object-fit:contain}
 
-.login-page {
-  width:min(1450px,100%);
-  min-height:100vh;
-  margin:auto;
-  padding:65px 55px;
-  display:grid;
-  grid-template-columns:1fr 1.05fr;
-  align-items:center;
-  gap:5%;
-  background:white;
-}
+/* HEADER */
+header{height:72px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:10px 24px;gap:12px}
+.portal-brand{display:flex;align-items:center;gap:10px;color:var(--teal);font-weight:900}
+.portal-brand img{width:43px;height:43px;object-fit:contain}
+.portal-brand small{display:block;font-size:9px;letter-spacing:1px;color:var(--muted);margin-top:4px}
+.account{display:flex;align-items:center;gap:12px;font-size:12px}
+.logout{border:0;background:var(--teal);color:white;padding:10px 15px;border-radius:5px}
 
-.login-left { width:100%; max-width:560px; }
+/* NAVIGATION */
+.layout{display:grid;grid-template-columns:225px minmax(0,1fr);min-height:calc(100vh - 72px)}
+.sidebar{background:var(--navy);padding:22px 13px}
+.side-label{font-size:10px;letter-spacing:1.5px;color:#9eafbd;padding:10px}
+.nav{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:transparent;color:white;padding:14px 12px;margin:4px 0;border-radius:3px;font-size:13px}
+.nav:hover,.nav.active{background:#ffffff18;border-left-color:var(--gold)}
+.admin-only{display:none}
+body.is-admin .admin-only{display:block}
+main{min-width:0;padding:28px}
+.heading p{font-size:10px;letter-spacing:1.5px;color:var(--teal);font-weight:bold}
+.heading h1{font-size:27px;color:var(--navy);margin:7px 0 22px}
 
-.brand {
-  color:var(--teal);
-  font-size:34px;
-  font-weight:950;
-  letter-spacing:-2px;
-  margin-bottom:48px;
-}
+/* DASHBOARD */
+.welcome{background:linear-gradient(110deg,#07516b,#1683a0);padding:25px;border-radius:9px;color:white}
+.welcome h2{margin:10px 0}
+.welcome h2 span{color:#ffdc82}
+.welcome p{font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:18px 0}
+.card{background:white;border:1px solid var(--line);border-radius:8px;padding:20px;min-width:0;box-shadow:0 3px 14px #00000008}
+.stat span{font-size:12px;color:var(--muted)}
+.stat strong{display:block;font-size:32px;color:var(--teal);margin-top:12px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.card h3{color:var(--teal);margin-top:0}
+.item{padding:12px 0;border-bottom:1px solid var(--line);font-size:12px}
+.item:last-child{border:0}
 
-.brand span { color:var(--gold); }
-
-.eyebrow {
-  color:#729a94;
-  font-size:11px;
-  letter-spacing:5px;
-  font-weight:bold;
-  margin-bottom:17px;
-}
-
-.login-left h1 {
-  color:var(--teal);
-  font-size:clamp(40px,4.5vw,60px);
-  line-height:1.04;
-  letter-spacing:-2.8px;
-  margin:0 0 20px;
-}
-
-.login-description {
-  color:#849195;
-  font-size:13px;
-  line-height:1.7;
-  margin-bottom:29px;
-}
-
-.login-left label {
-  display:block;
-  color:var(--teal);
-  font-size:12px;
-  font-weight:800;
-  margin:17px 0 8px;
-}
-
-.login-left input {
-  width:100%;
-  height:53px;
-  border:1px solid #e3e9f2;
-  border-radius:13px;
-  background:var(--field);
-  padding:0 17px;
-  outline:none;
-  box-shadow:0 5px 15px #172d3910;
-}
-
-.login-left input:focus {
-  border-color:var(--teal2);
-}
-
-.primary-button {
-  min-height:49px;
-  padding:0 29px;
-  border:0;
-  border-radius:28px;
-  color:white;
-  background:linear-gradient(100deg,var(--teal2),var(--teal));
-  font-size:12px;
-  font-weight:900;
-}
-
-.primary-button:hover { filter:brightness(1.08); }
-.primary-button:disabled { opacity:.6; cursor:wait; }
-
-.forgot {
-  display:inline-block;
-  margin-top:21px;
-  color:#277b8a;
-  font-size:13px;
-  font-weight:bold;
-  text-decoration:none;
-}
-
-.login-status {
-  min-height:20px;
-  margin-top:15px;
-  font-size:12px;
-  color:#b42318;
-  overflow-wrap:anywhere;
-}
-
-.login-right {
-  width:100%;
-  height:650px;
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  background:transparent;
-}
-
-.login-right img {
-  width:125%;
-  height:125%;
-  max-height:650px;
-  object-fit:contain;
-}
-
-/* PORTAL HEADER */
-
-.topbar {
-  height:75px;
-  background:white;
-  border-bottom:1px solid var(--border);
-  padding:10px 25px;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
-}
-
-.portal-brand {
-  display:flex;
-  align-items:center;
-  gap:11px;
-}
-
-.portal-brand img {
-  width:45px;
-  height:45px;
-  object-fit:contain;
-}
-
-.portal-brand strong {
-  color:var(--teal);
-  font-size:17px;
-}
-
-.portal-brand strong span { color:var(--gold); }
-
-.portal-brand small {
-  display:block;
-  font-size:9px;
-  color:var(--muted);
-  letter-spacing:1px;
-  margin-top:4px;
-}
-
-.account-area {
-  display:flex;
-  align-items:center;
-  gap:13px;
-  font-size:12px;
-}
-
-.logout-button {
-  border:0;
-  padding:10px 15px;
-  border-radius:5px;
-  background:var(--teal);
-  color:white;
-}
-
-/* PORTAL LAYOUT */
-
-.portal-layout {
-  display:grid;
-  grid-template-columns:225px minmax(0,1fr);
-  min-height:calc(100vh - 75px);
-}
-
-.sidebar {
-  padding:25px 14px;
-  background:var(--navy);
-}
-
-.side-label {
-  color:#9eafbd;
-  font-size:10px;
-  letter-spacing:1.5px;
-  padding:0 12px;
-  margin:12px 0;
-}
-
-.nav-button {
-  display:block;
-  width:100%;
-  padding:14px 13px;
-  margin:4px 0;
-  background:transparent;
-  color:#e4edf2;
-  border:0;
-  border-left:3px solid transparent;
-  border-radius:3px;
-  text-align:left;
-  font-size:13px;
-}
-
-.nav-button:hover,
-.nav-button.active {
-  background:#ffffff18;
-  border-left-color:var(--gold);
-}
-
-.main-content {
-  min-width:0;
-  padding:30px;
-  padding-bottom:60px;
-}
-
-.page-heading h1 {
-  color:var(--navy);
-  margin:5px 0 20px;
-  font-size:27px;
-}
-
-.page-heading p {
-  color:var(--teal);
-  font-size:10px;
-  font-weight:bold;
-  letter-spacing:1.5px;
-}
-
-.welcome-panel {
-  padding:25px;
-  color:white;
-  background:linear-gradient(110deg,#07516b,#1683a0);
-  border-radius:8px;
-}
-
-.welcome-panel h2 { margin:10px 0; }
-.welcome-panel h2 span { color:#ffdc82; }
-.welcome-panel p { font-size:12px; }
-
-/* DASHBOARD CARDS */
-
-.stats-grid {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:16px;
-  margin:20px 0;
-}
-
-.stat-card,.content-card {
-  padding:21px;
-  background:white;
-  border:1px solid var(--border);
-  border-radius:8px;
-  box-shadow:0 3px 14px #00000008;
-  min-width:0;
-}
-
-.stat-card span {
-  display:block;
-  color:var(--muted);
-  font-size:12px;
-}
-
-.stat-card strong {
-  display:block;
-  margin-top:12px;
-  color:var(--teal);
-  font-size:32px;
-}
-
-.dashboard-columns {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:17px;
-}
-
-.content-card h3 {
-  color:var(--teal);
-  margin-top:0;
-}
-
-.dashboard-item {
-  padding:12px 0;
-  border-bottom:1px solid var(--border);
-  font-size:12px;
-}
-
-.dashboard-item:last-child { border-bottom:0; }
-
-/* PANELS */
-
-.tab-panel > h2 {
-  color:var(--teal);
-  margin-top:0;
-}
-
-.record {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:8px;
-  padding:18px;
-  margin-bottom:12px;
-}
-
-.record h3 {
-  color:var(--teal);
-  margin:0 0 9px;
-  font-size:16px;
-}
-
-.record p {
-  color:#687985;
-  font-size:12px;
-  line-height:1.6;
-  overflow-wrap:anywhere;
-}
-
-.record small { color:var(--muted); }
-
-.record button {
-  border:0;
-  border-radius:5px;
-  padding:10px 14px;
-  color:white;
-  background:var(--teal);
-  font-size:12px;
-}
-
-.badge {
-  display:inline-block;
-  padding:5px 9px;
-  border-radius:20px;
-  background:#e9f4f5;
-  color:var(--teal);
-  font-size:10px;
-  font-weight:bold;
-}
-
-.badge.completed {
-  background:#e5f5eb;
-  color:#18744c;
-}
-
-.badge.pending { background:#fff4dc; color:#946300; }
+/* CONTENT */
+.panel h2{color:var(--teal);margin-top:0}
+.record{background:white;border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:12px}
+.record h3{color:var(--teal);font-size:16px;margin:0 0 9px}
+.record p{font-size:12px;color:#687985;line-height:1.6;overflow-wrap:anywhere}
+.record small{color:var(--muted)}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;background:#fff3d8;color:#946300;font-size:10px;font-weight:bold}
+.badge.completed{background:#e5f5eb;color:#18744c}
+.badge.in-progress{background:#e5efff;color:#315e9b}
+.empty{font-size:13px;color:var(--muted);padding:12px 0}
+.record button{border:0;background:var(--teal);color:white;padding:10px 14px;border-radius:5px;font-size:12px;margin-top:8px}
 
 /* ADMIN */
-
-.admin-grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:16px;
-}
-
-.admin-form {
-  display:flex;
-  flex-direction:column;
-  gap:10px;
-}
-
-.admin-form input,
-.admin-form textarea,
-.admin-form select {
-  width:100%;
-  padding:12px;
-  border:1px solid var(--border);
-  border-radius:5px;
-  background:white;
-  color:#263b48;
-}
-
-.admin-form textarea {
-  min-height:85px;
-  resize:vertical;
-}
-
-.admin-form button {
-  border:0;
-  border-radius:5px;
-  padding:12px;
-  background:var(--teal);
-  color:white;
-  font-weight:bold;
-}
-
-.message {
-  font-size:12px;
-  min-height:18px;
-  margin:10px 0;
-  overflow-wrap:anywhere;
-}
-
-.empty {
-  color:var(--muted);
-  font-size:13px;
-  padding:15px 0;
-}
-
-.admin-only { display:none; }
-body.is-admin .admin-only { display:block; }
-body.is-admin .side-label.admin-only { display:block; }
-
-/* RESPONSIVE */
-
-@media(max-width:1000px) {
-  .login-page {
-    padding:45px 30px;
-    gap:3%;
-  }
-
-  .login-right { height:480px; }
-  .login-right img { max-height:480px; }
-  .login-left h1 { font-size:43px; }
-}
-
-@media(max-width:800px) {
-  .login-page {
-    grid-template-columns:1fr;
-    gap:30px;
-    padding:35px 25px 50px;
-  }
-
-  .login-left { grid-row:2; margin:auto; }
-  .login-right { grid-row:1; height:350px; }
-  .login-right img { width:100%; height:100%; max-height:350px; }
-
-  .portal-layout { display:block; }
-
-  .sidebar {
-    display:flex;
-    overflow-x:auto;
-    gap:5px;
-    padding:9px;
-  }
-
-  .side-label { display:none; }
-
-  .nav-button {
-    flex:0 0 auto;
-    width:auto;
-    white-space:nowrap;
-    padding:12px;
-  }
-
-  .main-content { padding:20px 14px 55px; }
-  .stats-grid { grid-template-columns:1fr; }
-  .dashboard-columns,.admin-grid { grid-template-columns:1fr; }
-
-  .topbar { padding:10px 13px; }
-}
-
-@media(max-width:420px) {
-  .login-page { padding:25px 20px 40px; }
-  .login-right { height:280px; }
-  .login-right img { max-height:280px; }
-  .login-left h1 { font-size:37px; }
-  .login-left .primary-button { width:100%; }
-  .portal-brand small { font-size:8px; }
-  .account-area { font-size:10px; }
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.admin-form{display:grid;gap:10px}
+.admin-form input,.admin-form textarea,.admin-form select{width:100%;padding:12px;border:1px solid var(--line);border-radius:5px;background:white}
+.admin-form textarea{min-height:75px;resize:vertical}
+.admin-form button{border:0;background:var(--teal);color:white;border-radius:5px;padding:12px;font-weight:bold}
+.search{width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-bottom:14px}
+.avatar{display:inline-flex;width:38px;height:38px;border-radius:50%;background:#e7f2f4;color:var(--teal);align-items:center;justify-content:center;font-weight:bold;margin-right:10px}
+@media(max-width:800px){
+ #loginScreen{grid-template-columns:1fr;padding:25px 20px 40px;gap:12px}
+ .login-form{grid-row:2}
+ .logo-area{grid-row:1;height:290px}
+ .logo-area img{width:100%;height:100%;max-height:290px}
+ .layout{display:block}
+ .sidebar{display:flex;overflow-x:auto;padding:8px;gap:4px}
+ .side-label{display:none}
+ .nav{width:auto;flex:0 0 auto;white-space:nowrap;padding:12px}
+ main{padding:20px 13px}
+ .stats{grid-template-columns:1fr}
+ .columns,.admin-grid{grid-template-columns:1fr}
+ header{padding:9px 12px}
+ .portal-brand small{font-size:8px}
+ .account{font-size:10px}
 }
 </style>
 </head>
-
 <body>
 
-<!-- LOGIN SCREEN -->
-
-<section id="loginScreen" class="login-page">
-
-  <div class="login-left">
-
-    <div class="brand">IGMA<span>+</span></div>
-
-    <div class="eyebrow">MEMBER PORTAL · IGMA</div>
-
-    <h1>ACCESS YOUR<br>IGMA ACCOUNT</h1>
-
-    <p class="login-description">
-      Please enter your designated creative account and password to proceed.
-    </p>
-
-    <form id="loginForm">
-
-      <label for="email">EMAIL ADDRESS</label>
-      <input id="email" type="email"
-        placeholder="Enter your email address"
-        autocomplete="username" required>
-
-      <label for="password">PASSWORD</label>
-      <input id="password" type="password"
-        placeholder="Enter your password"
-        autocomplete="current-password" required>
-
-      <div style="margin-top:23px">
-        <button class="primary-button" id="signInButton" type="submit">
-          IGMA+ SIGN IN
-        </button>
-      </div>
-
-    </form>
-
-    <a href="#" class="forgot" id="forgotPassword">
-      Forgot your password?
-    </a>
-
-    <div class="login-status" id="loginMessage" role="status"></div>
-
-  </div>
-
-  <div class="login-right">
-    <img src="./official-logo.png" alt="Official IgMa logo"
-      onerror="this.style.display='none';document.getElementById('logoFallback').hidden=false">
-    <span id="logoFallback" hidden>official-logo.png not found</span>
-  </div>
-
+<section id="loginScreen">
+ <div class="login-form">
+  <div class="brand">IGMA<span>+</span></div>
+  <div class="eyebrow">MEMBER PORTAL · IGMA</div>
+  <h1>ACCESS YOUR<br>IGMA ACCOUNT</h1>
+  <p class="sub">Please enter your designated account email and password to proceed.</p>
+  <form id="loginForm">
+   <label for="email">EMAIL ADDRESS</label>
+   <input id="email" type="email" placeholder="name@smcb.igma.edu" autocomplete="username" required>
+   <label for="password">PASSWORD</label>
+   <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+   <button class="primary" id="signInButton">IGMA+ SIGN IN</button>
+  </form>
+  <a class="forgot" href="#" id="forgotPassword">Forgot your password?</a>
+  <div class="message" id="loginMessage" role="status"></div>
+ </div>
+ <div class="logo-area">
+  <img src="./official-logo.png" alt="Official IgMa logo" onerror="this.style.display='none';document.getElementById('logoFallback').hidden=false">
+  <span id="logoFallback" hidden>Place official-logo.png in the public folder.</span>
+ </div>
 </section>
-
-
-<!-- MAIN PORTAL -->
 
 <section id="portalScreen" hidden>
-
-  <header class="topbar">
-
-    <div class="portal-brand">
-      <img src="./official-logo.png" alt="IgMa+">
-      <div>
-        <strong>IGMA<span>+</span> PORTAL</strong>
-        <small>INTEGRATED MANAGEMENT SYSTEM</small>
-      </div>
-    </div>
-
-    <div class="account-area">
-      <span id="signedInName">Member</span>
-      <button class="logout-button" id="logoutButton">SIGN OUT</button>
-    </div>
-
-  </header>
-
-  <div class="portal-layout">
-
-    <aside class="sidebar">
-
-      <p class="side-label">MAIN MENU</p>
-
-      <button class="nav-button active" data-tab="dashboard">⌂ &nbsp; Dashboard</button>
-      <button class="nav-button" data-tab="projects">▤ &nbsp; Projects</button>
-      <button class="nav-button" data-tab="events">▦ &nbsp; Events</button>
-      <button class="nav-button" data-tab="leaderboard">♛ &nbsp; Leaderboard</button>
-      <button class="nav-button" data-tab="history">✓ &nbsp; Completed Projects</button>
-      <button class="nav-button" data-tab="members">♙ &nbsp; Members</button>
-
-      <p class="side-label admin-only">ADMINISTRATION</p>
-      <button class="nav-button admin-only" data-tab="admin">⚙ &nbsp; Admin Panel</button>
-
-    </aside>
-
-    <main class="main-content">
-
-      <div class="page-heading">
-        <p>IGMA+ MANAGEMENT SYSTEM</p>
-        <h1 id="pageTitle">Dashboard</h1>
-      </div>
-
-      <div class="message" id="portalMessage" role="status"></div>
-
-      <!-- DASHBOARD -->
-
-      <section id="tab-dashboard" class="tab-panel">
-
-        <div class="welcome-panel">
-          <p>YOUR PORTAL OVERVIEW</p>
-          <h2>Welcome back, <span id="welcomeName">Member</span>!</h2>
-          <p>Here's your latest IgMa+ activity.</p>
-        </div>
-
-        <div class="stats-grid">
-
-          <div class="stat-card">
-            <span>Pending Projects</span>
-            <strong id="pendingCount">0</strong>
-          </div>
-
-          <div class="stat-card">
-            <span>Completed Projects</span>
-            <strong id="completedCount">0</strong>
-          </div>
-
-          <div class="stat-card">
-            <span>Total Points</span>
-            <strong id="totalPoints">0</strong>
-          </div>
-
-        </div>
-
-        <div class="dashboard-columns">
-
-          <div class="content-card">
-            <h3>Leaderboard</h3>
-            <div id="dashboardLeaderboard"></div>
-          </div>
-
-          <div class="content-card">
-            <h3>Previous Completed Projects</h3>
-            <div id="dashboardHistory"></div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- PROJECTS -->
-
-      <section id="tab-projects" class="tab-panel" hidden>
-        <h2>My Projects</h2>
-        <div id="projectList"></div>
-      </section>
-
-      <!-- EVENTS -->
-
-      <section id="tab-events" class="tab-panel" hidden>
-        <h2>Events and Activities</h2>
-        <div id="eventList"></div>
-      </section>
-
-      <!-- LEADERBOARD -->
-
-      <section id="tab-leaderboard" class="tab-panel" hidden>
-        <h2>Member Rankings</h2>
-        <div id="leaderboardList"></div>
-      </section>
-
-      <!-- HISTORY -->
-
-      <section id="tab-history" class="tab-panel" hidden>
-        <h2>Completed Projects</h2>
-        <div id="historyList"></div>
-      </section>
-
-      <!-- MEMBERS -->
-
-      <section id="tab-members" class="tab-panel" hidden>
-        <h2>Member Directory</h2>
-        <div id="memberList"></div>
-      </section>
-
-      <!-- ADMIN -->
-
-      <section id="tab-admin" class="tab-panel" hidden>
-
-        <h2>Administrator Workspace</h2>
-
-        <div class="admin-grid">
-
-          <div class="content-card">
-            <h3>Create Member Account</h3>
-
-            <form id="memberForm" class="admin-form">
-
-              <input id="newMemberName" placeholder="Full name" required>
-              <input id="newMemberEmail" type="email" placeholder="Email address" required>
-              <input id="newMemberDepartment" placeholder="Department" required>
-              <input id="newMemberPassword" type="password"
-                placeholder="Temporary password (8+ characters)"
-                minlength="8" required>
-
-              <button type="submit">CREATE MEMBER</button>
-
-            </form>
-          </div>
-
-          <div class="content-card">
-            <h3>Assign Project</h3>
-
-            <form id="projectForm" class="admin-form">
-
-              <select id="newProjectMember" required>
-                <option value="">Select member</option>
-              </select>
-
-              <input id="newProjectTitle" placeholder="Project title" required>
-              <textarea id="newProjectDescription" placeholder="Project description"></textarea>
-              <input id="newProjectPoints" type="number" min="0" placeholder="Points" required>
-
-              <label for="newProjectDue">Due date</label>
-              <input id="newProjectDue" type="date">
-
-              <button type="submit">ASSIGN PROJECT</button>
-
-            </form>
-          </div>
-
-          <div class="content-card">
-            <h3>Publish Event</h3>
-
-            <form id="eventForm" class="admin-form">
-
-              <input id="newEventName" placeholder="Event name" required>
-              <textarea id="newEventDescription" placeholder="Event description"></textarea>
-
-              <label for="newEventDate">Event date</label>
-              <input id="newEventDate" type="date">
-
-              <button type="submit">PUBLISH EVENT</button>
-
-            </form>
-          </div>
-
-        </div>
-      </section>
-
-    </main>
+ <header>
+  <div class="portal-brand">
+   <img src="./official-logo.png" alt="IgMa logo">
+   <div>IGMA<span>+</span> PORTAL<small>INTEGRATED MANAGEMENT SYSTEM</small></div>
   </div>
+  <div class="account"><span id="signedInName">Member</span><button class="logout" id="logoutButton">SIGN OUT</button></div>
+ </header>
+ <div class="layout">
+  <aside class="sidebar">
+   <div class="side-label">MAIN MENU</div>
+   <button class="nav active" data-tab="dashboard">⌂ &nbsp; Dashboard</button>
+   <button class="nav" data-tab="projects">▤ &nbsp; Projects</button>
+   <button class="nav" data-tab="events">▦ &nbsp; Events</button>
+   <button class="nav" data-tab="leaderboard">♛ &nbsp; Leaderboard</button>
+   <button class="nav" data-tab="history">✓ &nbsp; Completed Projects</button>
+   <button class="nav" data-tab="members">♙ &nbsp; Members</button>
+   <div class="side-label admin-only">ADMINISTRATION</div>
+   <button class="nav admin-only" data-tab="admin">⚙ &nbsp; Admin Panel</button>
+  </aside>
+
+  <main>
+   <div class="heading"><p>IGMA+ MANAGEMENT SYSTEM</p><h1 id="pageTitle">Dashboard</h1></div>
+   <div class="message" id="portalMessage" role="status"></div>
+
+   <section class="panel" id="tab-dashboard">
+    <div class="welcome"><p>YOUR PORTAL OVERVIEW</p><h2>Welcome back, <span id="welcomeName">Member</span>!</h2><p>Here's your latest IgMa+ activity.</p></div>
+    <div class="stats">
+     <div class="card stat"><span>Pending Projects</span><strong id="pendingCount">0</strong></div>
+     <div class="card stat"><span>Completed Projects</span><strong id="completedCount">0</strong></div>
+     <div class="card stat"><span>Total Points</span><strong id="totalPoints">0</strong></div>
+    </div>
+    <div class="columns">
+     <div class="card"><h3>Leaderboard</h3><div id="dashboardLeaderboard"></div></div>
+     <div class="card"><h3>Previous Completed Projects</h3><div id="dashboardHistory"></div></div>
+    </div>
+   </section>
+
+   <section class="panel" id="tab-projects" hidden><h2>My Projects</h2><div id="projectList"></div></section>
+   <section class="panel" id="tab-events" hidden><h2>Events and Activities</h2><div id="eventList"></div></section>
+   <section class="panel" id="tab-leaderboard" hidden><h2>Member Rankings</h2><div id="leaderboardList"></div></section>
+   <section class="panel" id="tab-history" hidden><h2>Completed Projects</h2><div id="historyList"></div></section>
+   <section class="panel" id="tab-members" hidden><h2>Member Directory</h2><input class="search" id="memberSearch" placeholder="Search members..."><div id="memberList"></div></section>
+
+   <section class="panel" id="tab-admin" hidden>
+    <h2>Administrator Workspace</h2>
+    <div class="admin-grid">
+     <div class="card">
+      <h3>Create Member Account</h3>
+      <form class="admin-form" id="memberForm">
+       <input id="newMemberName" placeholder="Full name" required>
+       <input id="newMemberEmail" type="email" placeholder="name@smcb.igma.edu" required>
+       <input id="newMemberDepartment" placeholder="Department" required>
+       <input id="newMemberPassword" type="password" placeholder="Temporary password (8+ characters)" minlength="8" required>
+       <button>Create Member</button>
+      </form>
+     </div>
+     <div class="card">
+      <h3>Assign Project</h3>
+      <form class="admin-form" id="projectForm">
+       <select id="newProjectMember" required><option value="">Select member</option></select>
+       <input id="newProjectTitle" placeholder="Project title" required>
+       <textarea id="newProjectDescription" placeholder="Project description"></textarea>
+       <input id="newProjectPoints" type="number" min="0" placeholder="Points" required>
+       <label>Due date</label><input id="newProjectDue" type="date">
+       <button>Assign Project</button>
+      </form>
+     </div>
+     <div class="card">
+      <h3>Publish Event</h3>
+      <form class="admin-form" id="eventForm">
+       <input id="newEventName" placeholder="Event name" required>
+       <textarea id="newEventDescription" placeholder="Event description"></textarea>
+       <label>Event date</label><input id="newEventDate" type="date">
+       <button>Publish Event</button>
+      </form>
+     </div>
+    </div>
+   </section>
+  </main>
+ </div>
 </section>
 
-
 <script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{getFirestore,collection,doc,getDoc,getDocs,addDoc,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
-import { initializeApp }
-from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
-import {
-  getAuth,
-  onAuthStateChanged,
-  signInWithEmailAndPassword,
-  sendPasswordResetEmail,
-  signOut
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
-import {
-  getFirestore,
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  addDoc,
-  query,
-  where,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-import {
-  getFunctions,
-  httpsCallable
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
-
-
-/* FIREBASE CONFIG */
-
-const firebaseConfig = {
-  apiKey: "AIzaSyBvEnJquBEjVr3-jriDFia40Od7wkNtdd0",
-  authDomain: "igma-portal-954bd.firebaseapp.com",
-  projectId: "igma-portal-954bd",
-  storageBucket: "igma-portal-954bd.firebasestorage.app",
-  messagingSenderId: "1062483018148",
-  appId: "1:1062483018148:web:1a5523a18d3df6d1d04131"
+const config={
+ apiKey:"AIzaSyBvEnJquBEjVr3-jriDFia40Od7wkNtdd0",
+ authDomain:"igma-portal-954bd.firebaseapp.com",
+ projectId:"igma-portal-954bd",
+ storageBucket:"igma-portal-954bd.firebasestorage.app",
+ messagingSenderId:"1062483018148",
+ appId:"1:1062483018148:web:1a5523a18d3df6d1d04131"
 };
+const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),functions=getFunctions(app,"asia-southeast1");
+const createMember=httpsCallable(functions,"createMemberAccount");
+const $=id=>document.getElementById(id);
+let user=null,profile=null,members=[],projects=[],events=[],busy=false;
+const titles={dashboard:"Dashboard",projects:"Projects",events:"Events",leaderboard:"Leaderboard",history:"Completed Projects",members:"Members",admin:"Admin Panel"};
+const isAdmin=()=>profile?.role==="admin"&&profile?.active===true;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const showMsg=(id,s,error=false)=>{$(id).textContent=s;$(id).style.color=error?"#b42318":"#18744c"};
+const date=v=>{if(!v)return"Not specified";let d=v.toDate?v.toDate():new Date(v);return isNaN(d)?"Not specified":d.toLocaleDateString()};
+const badge=s=>`<span class="badge ${s==="completed"?"completed":s==="in-progress"?"in-progress":""}">${esc(s||"pending")}</span>`;
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const functions = getFunctions(app, "asia-southeast1");
+function screen(name){$("loginScreen").hidden=name!=="login";$("portalScreen").hidden=name!=="portal"}
+function showTab(name){
+ if(!titles[name])return;
+ if(name==="admin"&&!isAdmin()){showMsg("portalMessage","Administrator access required.",true);return}
+ document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!=="tab-"+name);
+ document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+ $("pageTitle").textContent=titles[name];
+}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 
-const createMemberAccount = httpsCallable(
-  functions,
-  "createMemberAccount"
-);
-
-const $ = id => document.getElementById(id);
-
-let currentUser = null;
-let currentProfile = null;
-let members = [];
-let projects = [];
-let events = [];
-let activeTab = "dashboard";
-let loadingPortal = false;
-
-
-/* HELPERS */
-
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
+async function loadProfile(u){
+ const snap=await getDoc(doc(db,"members",u.uid));
+ if(!snap.exists())throw Error("Member profile not found. Contact your administrator.");
+ profile={id:u.uid,...snap.data()};
+ if(profile.active!==true)throw Error("Your account is inactive.");
+ if(profile.email?.toLowerCase()!==u.email?.toLowerCase())throw Error("Account email does not match.");
+ $("signedInName").textContent=profile.name||u.email;
+ $("welcomeName").textContent=profile.name||"Member";
+ document.body.classList.toggle("is-admin",isAdmin());
 }
 
-function showLoginMessage(text, error = true) {
-  $("loginMessage").textContent = text;
-  $("loginMessage").style.color = error ? "#b42318" : "#18744c";
+async function loadData(){
+ if(busy)return;busy=true;
+ try{
+  const [ms,ps,es]=await Promise.all([
+   getDocs(collection(db,"members")),
+   isAdmin()?getDocs(collection(db,"projects")):getDocs(query(collection(db,"projects"),where("assignedUid","==",user.uid))),
+   getDocs(collection(db,"events"))
+  ]);
+  members=ms.docs.map(d=>({id:d.id,...d.data()}));
+  projects=ps.docs.map(d=>({id:d.id,...d.data()}));
+  events=es.docs.map(d=>({id:d.id,...d.data()}));
+  render();
+ }catch(e){console.error(e);showMsg("portalMessage","Unable to load data: "+e.message,true)}
+ finally{busy=false}
 }
 
-function showPortalMessage(text, error = false) {
-  $("portalMessage").textContent = text;
-  $("portalMessage").style.color = error ? "#b42318" : "#18744c";
+function render(){
+ const completed=projects.filter(p=>p.status==="completed");
+ $("pendingCount").textContent=projects.length-completed.length;
+ $("completedCount").textContent=completed.length;
+ $("totalPoints").textContent=profile.points||0;
+
+ const ranking=[...members].sort((a,b)=>(b.points||0)-(a.points||0));
+ const top=ranking.slice(0,5);
+ $("dashboardLeaderboard").innerHTML=top.map((m,i)=>`<div class="item"><b>#${i+1} ${esc(m.name)}</b><span style="float:right">${Number(m.points||0)} pts</span></div>`).join("")||'<p class="empty">No rankings yet.</p>';
+ $("dashboardHistory").innerHTML=completed.slice(0,5).map(p=>`<div class="item"><b>${esc(p.title)}</b><br>${date(p.completedAt)}</div>`).join("")||'<p class="empty">No completed projects yet.</p>';
+
+ $("projectList").innerHTML=projects.map(p=>`
+  <article class="record">
+   <h3>${esc(p.title)}</h3>${badge(p.status)}
+   <p>${esc(p.description||"No description provided.")}</p>
+   <p>Points: ${Number(p.points||0)} · Due: ${date(p.dueDate)}</p>
+   ${isAdmin()?`<small>Assigned to: ${esc(p.assignedName||p.assignedUid||"")}</small>`:""}
+  </article>`).join("")||'<p class="empty">No projects assigned yet.</p>';
+
+ $("eventList").innerHTML=events.map(e=>`
+  <article class="record"><h3>${esc(e.name)}</h3>
+  <p>${esc(e.description||"")}</p><small>Event date: ${date(e.date)}</small></article>
+ `).join("")||'<p class="empty">No events published yet.</p>';
+
+ $("leaderboardList").innerHTML=ranking.map((m,i)=>`
+  <article class="record"><h3>#${i+1} ${esc(m.name)}</h3>
+  <p>${esc(m.department||"Member")}</p><b>${Number(m.points||0)} points</b></article>
+ `).join("")||'<p class="empty">No rankings yet.</p>';
+
+ $("historyList").innerHTML=completed.map(p=>`
+  <article class="record"><h3>${esc(p.title)}</h3>${badge("completed")}
+  <p>${esc(p.description||"")}</p><p>Points: ${Number(p.points||0)}</p>
+  <small>Completed: ${date(p.completedAt)}</small></article>
+ `).join("")||'<p class="empty">No completed projects yet.</p>';
+
+ renderMembers();
+ if(isAdmin())$("newProjectMember").innerHTML='<option value="">Select member</option>'+members.filter(m=>m.role!=="admin"&&m.active===true).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
 }
 
-function isAdmin() {
-  return currentProfile?.role === "admin" &&
-         currentProfile?.active === true;
+function renderMembers(){
+ const search=($("memberSearch")?.value||"").toLowerCase();
+ const filtered=members.filter(m=>(m.name||"").toLowerCase().includes(search)||(m.email||"").toLowerCase().includes(search)||(m.department||"").toLowerCase().includes(search));
+ $("memberList").innerHTML=filtered.map(m=>`
+  <article class="record">
+   <div style="display:flex;align-items:center">
+    <span class="avatar">${esc(m.avatar||String(m.name||"M").split(" ").map(x=>x[0]).join("").slice(0,2))}</span>
+    <div><h3>${esc(m.name)}</h3><small>${esc(m.role||"member")}</small></div>
+   </div>
+   <p>${esc(m.email||"")}</p><p>${esc(m.department||"Member")} · ${Number(m.points||0)} points</p>
+  </article>
+ `).join("")||'<p class="empty">No matching members.</p>';
 }
+$("memberSearch").addEventListener("input",renderMembers);
 
-function requireAdmin() {
-  if (!isAdmin()) {
-    showPortalMessage("Administrator access required.", true);
-    return false;
-  }
-  return true;
-}
-
-function formatDate(value) {
-  if (!value) return "No date specified";
-
-  const date = value.toDate
-    ? value.toDate()
-    : new Date(value);
-
-  return Number.isNaN(date.getTime())
-    ? "No date specified"
-    : date.toLocaleDateString();
-}
-
-function statusBadge(status) {
-  const value = String(status || "pending").toLowerCase();
-  const safe = escapeHTML(value);
-
-  return `<span class="badge ${safe === "completed" ? "completed" : "pending"}">${safe}</span>`;
-}
-
-function showScreen(screen) {
-  $("loginScreen").hidden = screen !== "login";
-  $("portalScreen").hidden = screen !== "portal";
-}
-
-
-/* NAVIGATION */
-
-const tabTitles = {
-  dashboard:"Dashboard",
-  projects:"Projects",
-  events:"Events",
-  leaderboard:"Leaderboard",
-  history:"Completed Projects",
-  members:"Members",
-  admin:"Admin Panel"
-};
-
-function showTab(tab) {
-  if (!tabTitles[tab]) return;
-
-  if (tab === "admin" && !requireAdmin()) return;
-
-  activeTab = tab;
-
-  document.querySelectorAll(".tab-panel").forEach(panel => {
-    panel.hidden = panel.id !== `tab-${tab}`;
-  });
-
-  document.querySelectorAll(".nav-button").forEach(button => {
-    button.classList.toggle("active", button.dataset.tab === tab);
-  });
-
-  $("pageTitle").textContent = tabTitles[tab];
-}
-
-document.querySelectorAll(".nav-button").forEach(button => {
-  button.addEventListener("click", () => {
-    showTab(button.dataset.tab);
-  });
+/* LOGIN */
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const b=$("signInButton");b.disabled=true;b.textContent="SIGNING IN...";
+ showMsg("loginMessage","Checking account...",false);
+ try{
+  const email=$("email").value.trim().toLowerCase();
+  if(!email.endsWith("@smcb.igma.edu"))throw Error("Use your @smcb.igma.edu account.");
+  const result=await signInWithEmailAndPassword(auth,email,$("password").value);
+  user=result.user;await loadProfile(user);screen("portal");showTab("dashboard");await loadData();
+ }catch(err){showMsg("loginMessage",err.message,true);if(auth.currentUser)await signOut(auth)}
+ finally{b.disabled=false;b.textContent="IGMA+ SIGN IN"}
 });
 
+/* PASSWORD RESET */
+$("forgotPassword").addEventListener("click",async e=>{
+ e.preventDefault();const email=$("email").value.trim().toLowerCase();
+ if(!email){showMsg("loginMessage","Enter your email address first.",true);return}
+ try{await sendPasswordResetEmail(auth,email);showMsg("loginMessage","Password reset email sent.",false)}
+ catch(err){showMsg("loginMessage",err.message,true)}
+});
+$("logoutButton").addEventListener("click",()=>signOut(auth));
 
-/* LOAD PROFILE */
-
-async function loadProfile(user) {
-  const profileRef = doc(db, "members", user.uid);
-  const profileSnap = await getDoc(profileRef);
-
-  if (!profileSnap.exists()) {
-    throw new Error("Your member profile was not found. Contact the administrator.");
-  }
-
-  const profile = profileSnap.data();
-
-  if (profile.active !== true) {
-    throw new Error("Your account is inactive. Contact the administrator.");
-  }
-
-  if (profile.email?.toLowerCase() !== user.email?.toLowerCase()) {
-    throw new Error("Account profile email does not match.");
-  }
-
-  currentProfile = { id:user.uid, ...profile };
-
-  $("signedInName").textContent = profile.name || user.email;
-  $("welcomeName").textContent = profile.name || "Member";
-
-  document.body.classList.toggle("is-admin", isAdmin());
-}
-
-
-/* LOAD DATA */
-
-async function loadPortal() {
-  if (loadingPortal) return;
-  loadingPortal = true;
-
-  try {
-    const memberSnap = await getDocs(collection(db, "members"));
-    members = memberSnap.docs.map(d => ({
-      id:d.id,
-      ...d.data()
-    }));
-
-    let projectSnap;
-
-    if (isAdmin()) {
-      projectSnap = await getDocs(collection(db, "projects"));
-    } else {
-      projectSnap = await getDocs(
-        query(
-          collectio
+/* ADMIN: CREATE MEMBER */
+$("memberForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!isAdmin())return;
+ const b=e.submitter;b.disabled=true;
+ try{
+  const email=$("newMemberEmail").value.trim().toLowerCase();
+  if(!email.endsWith("@smcb.igma.edu"))throw Error("Use the @smcb.igma.edu domain.");
+  await createMember({
+   name:$("newMemberName").value.trim(),email,
+   department:$("newMemberDepartment").value.trim(),
+   password:$("newMemberPassword").value
+  });
+  e.target.reset();showMsg("portalMessage","Member account created.");await loadData();
+ }catch(err){showMsg("por
