@@ -3,330 +3,238 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#ffffff">
-  <title>IGMA+ | Member Portal</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      background: #fff;
-      color: #10465a;
-      font-family: "DM Sans", sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 55px 7%;
-    }
-
-    .page {
-      width: 100%;
-      max-width: 1450px;
-      display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      align-items: center;
-      gap: 11%;
-    }
-
-    .login-panel {
-      width: 100%;
-      max-width: 650px;
-    }
-
-    .brand {
-      font-size: 31px;
-      font-weight: 900;
-      letter-spacing: -2px;
-      color: #10465a;
-      margin-bottom: 43px;
-    }
-
-    .brand span {
-      color: #efa51e;
-    }
-
-    .eyebrow {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 6px;
-      color: #709b94;
-      margin-bottom: 18px;
-    }
-
-    h1 {
-      font-size: clamp(42px, 5vw, 60px);
-      font-weight: 900;
-      line-height: 1.04;
-      letter-spacing: -2.8px;
-      color: #10465a;
-      margin-bottom: 19px;
-    }
-
-    .description {
-      color: #8c999e;
-      font-size: 13px;
-      line-height: 1.7;
-      margin-bottom: 29px;
-    }
-
-    .field {
-      margin-bottom: 15px;
-    }
-
-    label {
-      display: block;
-      color: #10465a;
-      font-size: 12px;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    input {
-      display: block;
-      width: 100%;
-      height: 53px;
-      padding: 0 17px;
-      border: 1px solid #e3eaf5;
-      border-radius: 12px;
-      background: #eaf0fc;
-      color: #263b4d;
-      font-family: inherit;
-      font-size: 14px;
-      outline: none;
-      box-shadow: 0 5px 12px rgba(20, 53, 75, 0.07);
-      transition: 0.2s;
-    }
-
-    input:focus {
-      border-color: #23869a;
-      background: #f2f6ff;
-      box-shadow: 0 0 0 3px rgba(35, 134, 154, 0.12);
-    }
-
-    input::placeholder {
-      color: #a3afb9;
-    }
-
-    .signin-button {
-      display: block;
-      width: 158px;
-      min-height: 48px;
-      margin-top: 23px;
-      padding: 0 16px;
-      border: 0;
-      border-radius: 30px;
-      background: linear-gradient(110deg, #278b9c, #07506a);
-      color: white;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .signin-button:hover {
-      filter: brightness(1.08);
-      transform: translateY(-2px);
-    }
-
-    .signin-button:disabled {
-      opacity: 0.65;
-      cursor: wait;
-      transform: none;
-    }
-
-    .message {
-      display: none;
-      margin-top: 17px;
-      padding: 12px 14px;
-      border-radius: 9px;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .message.error {
-      display: block;
-      color: #a12b35;
-      background: #fff0f0;
-    }
-
-    .message.success {
-      display: block;
-      color: #176b46;
-      background: #eaf8f0;
-    }
-
-    .emblem-panel {
-      width: 100%;
-      min-height: 525px;
-      border-radius: 32px;
-      background: linear-gradient(140deg, #e8f7f4, #f5fbfa);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 30px;
-      overflow: hidden;
-    }
-
-    .emblem-panel img {
-      display: none;
-      max-width: 85%;
-      max-height: 400px;
-      object-fit: contain;
-    }
-
-    .emblem-placeholder {
-      color: #9aafb0;
-      font-size: 13px;
-      text-align: center;
-      line-height: 1.7;
-    }
-
-    @media (max-width: 850px) {
-      body {
-        padding: 35px 6%;
-      }
-
-      .page {
-        grid-template-columns: 1fr;
-        gap: 35px;
-        max-width: 620px;
-      }
-
-      .login-panel {
-        max-width: none;
-      }
-
-      .brand {
-        margin-bottom: 35px;
-      }
-
-      .emblem-panel {
-        min-height: 260px;
-        border-radius: 24px;
-      }
-
-      .emblem-panel img {
-        max-height: 210px;
-      }
-
-      h1 {
-        font-size: clamp(40px, 9vw, 56px);
-      }
-    }
-
-    @media (max-width: 420px) {
-      body {
-        padding: 28px 22px;
-      }
-
-      .eyebrow {
-        letter-spacing: 4px;
-      }
-
-      h1 {
-        letter-spacing: -1.8px;
-      }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07516b">
+  <title>IGMA+ Member Portal</title>
+  <link rel="stylesheet" href="./style.css">
 </head>
-
 <body>
-  <main class="page">
+  <div class="top-border"></div>
 
-    <section class="login-panel">
-
+  <!-- LOGIN SCREEN -->
+  <section id="loginScreen" class="login-page">
+    <div class="login-content">
       <div class="brand">IGMA<span>+</span></div>
-
       <div class="eyebrow">MEMBER PORTAL · IGMA</div>
-
       <h1>ACCESS YOUR<br>IGMA ACCOUNT</h1>
-
       <p class="description">
         Please enter your designated creative account and password to proceed.
       </p>
 
       <form id="loginForm">
+        <label for="email">EMAIL ADDRESS</label>
+        <input id="email" type="email" placeholder="Enter your email address"
+          autocomplete="username" required>
 
-        <div class="field">
-          <label for="email">EMAIL ADDRESS</label>
-          <input
-            type="email"
-            id="email"
-            placeholder="Enter your email address"
-            autocomplete="username"
-            required
-          >
-        </div>
+        <label for="password">PASSWORD</label>
+        <input id="password" type="password" placeholder="Enter your password"
+          autocomplete="current-password" required>
 
-        <div class="field">
-          <label for="password">PASSWORD</label>
-          <input
-            type="password"
-            id="password"
-            placeholder="Enter your password"
-            autocomplete="current-password"
-            required
-          >
-        </div>
-
-        <button
-          type="submit"
-          class="signin-button"
-          id="signInButton"
-        >
+        <button id="signInButton" class="primary-button" type="submit">
           IGMA+ SIGN IN
         </button>
-
-        <div
-          id="message"
-          class="message"
-          role="status"
-          aria-live="polite"
-        ></div>
-
+        <p id="loginMessage" class="message" aria-live="polite"></p>
       </form>
-    </section>
+    </div>
 
-    <aside class="emblem-panel">
-      <img
-        id="igmaEmblem"
-        src="./igma-emblem.png"
-        alt="IgMa Emblem"
-      >
+    <div class="logo-area">
+      <img id="officialLogo" src="./official-logo.png"
+        alt="Official IgMa logo">
+      <div id="logoFallback" class="logo-fallback">
+        <strong>OFFICIAL IGMA LOGO</strong>
+        <span>Upload official-logo.png to the public folder.</span>
+      </div>
+    </div>
+  </section>
 
-      <p class="emblem-placeholder" id="emblemPlaceholder">
-        Upload your IgMa emblem and name it igma-emblem.png
-      </p>
+  <!-- APPLICATION -->
+  <section id="portalScreen" class="portal hidden">
+    <aside class="sidebar">
+      <div class="brand">IGMA<span>+</span></div>
+      <p class="side-caption">MEMBER PORTAL</p>
+
+      <button class="nav-button active" data-tab="dashboard">▦ Dashboard</button>
+      <button class="nav-button" data-tab="events">▤ Events</button>
+      <button class="nav-button" data-tab="projects">▣ Projects</button>
+      <button class="nav-button" data-tab="leaderboard">♛ Leaderboard</button>
+      <button class="nav-button" data-tab="history">◷ Project History</button>
+      <button class="nav-button" data-tab="members">♙ Members</button>
+      <button class="nav-button admin-only" data-tab="admin">⚙ Admin</button>
+
+      <div class="sidebar-bottom">
+        <span id="signedInName">Member</span>
+        <button id="logoutButton" class="logout-button">Sign Out</button>
+      </div>
     </aside>
 
-  </main>
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="side-caption">IGMA+ MEMBER PORTAL</p>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div id="userPill" class="user-pill">Member</div>
+      </header>
 
-  <script>
-    const emblem = document.getElementById("igmaEmblem");
-    const placeholder = document.getElementById("emblemPlaceholder");
+      <p id="portalMessage" class="message" aria-live="polite"></p>
 
-    emblem.onload = () => {
-      emblem.style.display = "block";
-      placeholder.style.display = "none";
-    };
+      <!-- DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="welcome">
+          <p class="side-caption">WELCOME BACK</p>
+          <h2 id="welcomeName">Member</h2>
+          <p>Your IgMa activity at a glance.</p>
+        </div>
 
-    emblem.onerror = () => {
-      emblem.style.display = "none";
-      placeholder.style.display = "block";
-    };
-  </script>
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span>Pending Projects</span>
+            <strong id="pendingCount">0</strong>
+          </article>
+          <article class="stat-card">
+            <span>Completed Projects</span>
+            <strong id="completedCount">0</strong>
+          </article>
+          <article class="stat-card">
+            <span>Total Points</span>
+            <strong id="totalPoints">0</strong>
+          </article>
+        </div>
 
+        <div class="dashboard-grid">
+          <article class="panel">
+            <h3>Recent Activity</h3>
+            <div id="recentActivity" class="record-list"></div>
+          </article>
+          <article class="panel">
+            <h3>Leaderboard</h3>
+            <div id="dashboardLeaderboard" class="record-list"></div>
+            <h3 class="subheading">Previous Completed Projects</h3>
+            <div id="dashboardHistory" class="record-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- EVENTS -->
+      <section id="tab-events" class="tab-panel hidden">
+        <div class="section-heading">
+          <div>
+            <h2>Events</h2>
+            <p>Official event schedule and activity breakdown.</p>
+          </div>
+          <button class="primary-button admin-only" id="addEventButton">
+            Add Event
+          </button>
+        </div>
+        <div id="eventList" class="cards-grid"></div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="tab-projects" class="tab-panel hidden">
+        <div class="section-heading">
+          <div>
+            <h2>Projects</h2>
+            <p>Track assignments, progress, and completion.</p>
+          </div>
+          <button class="primary-button admin-only" id="addProjectButton">
+            Add Project
+          </button>
+        </div>
+        <div id="projectList" class="table-wrap"></div>
+      </section>
+
+      <!-- LEADERBOARD -->
+      <section id="tab-leaderboard" class="tab-panel hidden">
+        <h2>Member Leaderboard</h2>
+        <p>Rankings based on recorded project points.</p>
+        <div id="leaderboardList" class="panel record-list"></div>
+      </section>
+
+      <!-- HISTORY -->
+      <section id="tab-history" class="tab-panel hidden">
+        <h2>Completed Project History</h2>
+        <p>Previously completed projects.</p>
+        <div id="historyList" class="cards-grid"></div>
+      </section>
+
+      <!-- MEMBERS -->
+      <section id="tab-members" class="tab-panel hidden">
+        <div class="section-heading">
+          <div>
+            <h2>Members</h2>
+            <p>Member directory and departments.</p>
+          </div>
+          <button class="primary-button admin-only" id="addMemberButton">
+            Add Member
+          </button>
+        </div>
+        <div id="memberList" class="table-wrap"></div>
+      </section>
+
+      <!-- ADMIN -->
+      <section id="tab-admin" class="tab-panel hidden">
+        <h2>Administrator Workspace</h2>
+        <p>Manage members, projects, and events.</p>
+
+        <div class="admin-grid">
+          <article class="panel">
+            <h3>Create Member Account</h3>
+            <form id="memberForm">
+              <label>Full Name</label>
+              <input id="newMemberName" required>
+              <label>Email Address</label>
+              <input id="newMemberEmail" type="email" required>
+              <label>Department</label>
+              <input id="newMemberDepartment" required>
+              <label>Temporary Password</label>
+              <input id="newMemberPassword" type="password"
+                minlength="8" required>
+              <button class="primary-button" type="submit">
+                Create Member
+              </button>
+            </form>
+          </article>
+
+          <article class="panel">
+            <h3>Create Project</h3>
+            <form id="projectForm">
+              <label>Project Title</label>
+              <input id="newProjectTitle" required>
+              <label>Description</label>
+              <textarea id="newProjectDescription" required></textarea>
+              <label>Assigned Member Email</label>
+              <input id="newProjectMember" type="email" required>
+              <label>Points</label>
+              <input id="newProjectPoints" type="number"
+                min="0" value="0" required>
+              <label>Due Date</label>
+              <input id="newProjectDue" type="date">
+              <button class="primary-button" type="submit">
+                Save Project
+              </button>
+            </form>
+          </article>
+
+          <article class="panel">
+            <h3>Create Event</h3>
+            <form id="eventForm">
+              <label>Event Name</label>
+              <input id="newEventName" required>
+              <label>Description</label>
+              <textarea id="newEventDescription"></textarea>
+              <label>Event Date</label>
+              <input id="newEventDate" type="date" required>
+              <button class="primary-button" type="submit">
+                Save Event
+              </button>
+            </form>
+          </article>
+        </div>
+      </section>
+    </main>
+  </section>
+
+  <div class="bottom-border"></div>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
