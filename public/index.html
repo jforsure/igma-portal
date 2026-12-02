@@ -2,217 +2,388 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#086080">
-  <title>IgMa+ Portal</title>
-  <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IGMA+ Member Portal</title>
+
+<style>
+:root {
+  --teal: #07566a;
+  --gold: #efa91d;
+  --muted: #829297;
+  --field: #e9effc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--teal);
+}
+
+.login-page {
+  width: min(1320px, 100%);
+  min-height: 100vh;
+  margin: auto;
+  padding: 75px 55px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: center;
+  gap: 9%;
+}
+
+/* LEFT SIDE */
+
+.left {
+  width: 100%;
+}
+
+.brand {
+  font-size: 31px;
+  font-weight: 950;
+  letter-spacing: -1.8px;
+  margin-bottom: 48px;
+}
+
+.brand span {
+  color: var(--gold);
+}
+
+.eyebrow {
+  color: #729a94;
+  font-size: 11px;
+  letter-spacing: 5px;
+  font-weight: bold;
+  margin-bottom: 17px;
+}
+
+h1 {
+  font-size: clamp(38px, 5vw, 59px);
+  line-height: 1.04;
+  letter-spacing: -2.8px;
+  font-weight: 950;
+  margin: 0 0 20px;
+  color: var(--teal);
+}
+
+.description {
+  color: #849195;
+  font-size: 13px;
+  line-height: 1.7;
+  margin-bottom: 29px;
+}
+
+/* INPUT FIELDS */
+
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  margin: 17px 0 8px;
+}
+
+input {
+  width: 100%;
+  height: 53px;
+  border: 1px solid #e3e9f2;
+  border-radius: 13px;
+  background: var(--field);
+  padding: 0 17px;
+  color: #253b49;
+  font-size: 14px;
+  outline: none;
+  box-shadow: 0 5px 15px #172d3910;
+}
+
+input:focus {
+  border-color: #62a5b2;
+  box-shadow: 0 0 0 3px #27869a18;
+}
+
+/* SINGLE LOGIN BUTTON */
+
+.buttons {
+  margin-top: 23px;
+}
+
+.primary {
+  min-height: 48px;
+  padding: 0 27px;
+  border-radius: 28px;
+  border: none;
+  color: white;
+  background: linear-gradient(100deg, #27869a, #07566a);
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 13px #07566a30;
+}
+
+.primary:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.forgot {
+  display: inline-block;
+  margin-top: 21px;
+  color: #277b8a;
+  font-size: 13px;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.forgot:hover {
+  text-decoration: underline;
+}
+
+.status {
+  min-height: 20px;
+  margin-top: 15px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #b42318;
+}
+
+/* RIGHT LOGO PANEL */
+
+.right {
+  width: 100%;
+  height: 525px;
+  border-radius: 32px;
+  background: linear-gradient(135deg, #eaf7f5, #f4fbfa);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 35px;
+  overflow: hidden;
+}
+
+.right img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media(max-width: 800px) {
+  .login-page {
+    grid-template-columns: 1fr;
+    gap: 35px;
+    padding: 38px 25px;
+  }
+
+  .brand {
+    margin-bottom: 35px;
+  }
+
+  .right {
+    height: 330px;
+    grid-row: 1;
+  }
+
+  .left {
+    grid-row: 2;
+  }
+
+  h1 {
+    font-size: 43px;
+  }
+}
+
+@media(max-width: 420px) {
+  .right {
+    height: 250px;
+  }
+
+  h1 {
+    font-size: 37px;
+  }
+
+  .primary {
+    width: 100%;
+  }
+}
+</style>
 </head>
+
 <body>
 
-  <div class="top-band"></div>
+<main class="login-page">
 
-  <!-- LOGIN PAGE -->
-  <section id="loginScreen" class="login-screen">
-    <div class="login-content">
+  <section class="left">
 
-      <div class="login-left">
-        <h1 class="logo-text">IGMA<span>+</span></h1>
+    <div class="brand">IGMA<span>+</span></div>
 
-        <h2>ACCESS YOUR IGMA<br>ACCOUNT</h2>
+    <div class="eyebrow">MEMBER PORTAL · IGMA</div>
 
-        <p class="instruction">
-          Please enter your designated creative account and password to proceed.
-        </p>
+    <h1>ACCESS YOUR<br>IGMA ACCOUNT</h1>
 
-        <form id="loginForm">
-          <label class="visually-hidden" for="email">Email address</label>
-          <input
-            id="email"
-            type="email"
-            placeholder="Email address"
-            autocomplete="username"
-            required
-          >
+    <p class="description">
+      Please enter your designated creative account and password to proceed.
+    </p>
 
-          <label class="visually-hidden" for="password">Password</label>
-          <input
-            id="password"
-            type="password"
-            placeholder="Password"
-            autocomplete="current-password"
-            required
-          >
+    <form id="loginForm">
 
-          <button id="signInButton" type="submit">
-            IGMA<span>+</span>
-          </button>
-        </form>
+      <label for="email">EMAIL ADDRESS</label>
+      <input
+        id="email"
+        type="email"
+        placeholder="Enter your email address"
+        autocomplete="username"
+        required
+      >
 
-        <p id="loginMessage" class="message"></p>
+      <label for="password">PASSWORD</label>
+      <input
+        id="password"
+        type="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        required
+      >
+
+      <div class="buttons">
+        <button class="primary" id="signInButton" type="submit">
+          IGMA+ SIGN IN
+        </button>
       </div>
 
-      <div class="login-right">
-        <img
-          id="officialLogo"
-          src="./official-logo.png"
-          alt="IgMa+ Official Logo"
-        >
-      </div>
+    </form>
 
-    </div>
+    <a href="#" class="forgot" id="forgotPassword">
+      Forgot your password?
+    </a>
+
+    <div class="status" id="statusMessage" role="status"></div>
+
   </section>
 
-  <!-- PORTAL AFTER LOGIN -->
-  <section id="portalScreen" hidden>
+  <section class="right">
+    <img
+      src="./official-logo.png"
+      alt="Official IgMa emblem"
+      onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block'"
+    >
 
-    <header class="topbar">
-      <div class="brand">
-        <img src="./official-logo.png" alt="IgMa+">
-        <div>
-          <strong>IGMA<span>+</span> PORTAL</strong>
-          <small>INTEGRATED MANAGEMENT SYSTEM</small>
-        </div>
-      </div>
-
-      <div class="account-area">
-        <span id="signedInName">Member</span>
-        <button id="logoutButton">SIGN OUT</button>
-      </div>
-    </header>
-
-    <div class="portal-layout">
-
-      <aside class="sidebar">
-        <p class="side-label">MAIN MENU</p>
-        <button class="nav-button active" data-tab="dashboard">Dashboard</button>
-        <button class="nav-button" data-tab="projects">Projects</button>
-        <button class="nav-button" data-tab="events">Events</button>
-        <button class="nav-button" data-tab="leaderboard">Leaderboard</button>
-        <button class="nav-button" data-tab="history">Completed Projects</button>
-        <button class="nav-button" data-tab="members">Members</button>
-
-        <p class="side-label admin-only" hidden>ADMINISTRATION</p>
-        <button class="nav-button admin-only" data-tab="admin" hidden>Admin Panel</button>
-      </aside>
-
-      <main class="main-content">
-        <div class="page-heading">
-          <div>
-            <p class="eyebrow">IGMA+ MANAGEMENT SYSTEM</p>
-            <h1 id="pageTitle">Dashboard</h1>
-          </div>
-        </div>
-
-        <p id="portalMessage" class="message"></p>
-
-        <section id="tab-dashboard" class="tab-panel">
-          <div class="welcome-panel">
-            <p>YOUR PORTAL OVERVIEW</p>
-            <h2>Welcome back, <span id="welcomeName">Member</span>!</h2>
-            <p>Here's your latest IgMa+ activity.</p>
-          </div>
-
-          <div class="stats-grid">
-            <div class="stat-card">
-              <span>Pending Projects</span>
-              <strong id="pendingCount">0</strong>
-            </div>
-            <div class="stat-card">
-              <span>Completed Projects</span>
-              <strong id="completedCount">0</strong>
-            </div>
-            <div class="stat-card">
-              <span>Total Points</span>
-              <strong id="totalPoints">0</strong>
-            </div>
-          </div>
-
-          <div class="dashboard-columns">
-            <div class="content-card">
-              <h3>Leaderboard</h3>
-              <div id="dashboardLeaderboard"></div>
-            </div>
-            <div class="content-card">
-              <h3>Previous Completed Projects</h3>
-              <div id="dashboardHistory"></div>
-            </div>
-          </div>
-        </section>
-
-        <section id="tab-projects" class="tab-panel" hidden>
-          <h2>Projects</h2>
-          <div id="projectList"></div>
-        </section>
-
-        <section id="tab-events" class="tab-panel" hidden>
-          <h2>Events</h2>
-          <div id="eventList"></div>
-        </section>
-
-        <section id="tab-leaderboard" class="tab-panel" hidden>
-          <h2>Leaderboard</h2>
-          <div id="leaderboardList"></div>
-        </section>
-
-        <section id="tab-history" class="tab-panel" hidden>
-          <h2>Completed Projects</h2>
-          <div id="historyList"></div>
-        </section>
-
-        <section id="tab-members" class="tab-panel" hidden>
-          <h2>Members</h2>
-          <div id="memberList"></div>
-        </section>
-
-        <section id="tab-admin" class="tab-panel" hidden>
-          <h2>Administrator Workspace</h2>
-
-          <div class="admin-grid">
-            <div class="content-card">
-              <h3>Create Member Account</h3>
-              <form id="memberForm">
-                <input id="newMemberName" placeholder="Full name" required>
-                <input id="newMemberEmail" type="email" placeholder="Email" required>
-                <input id="newMemberDepartment" placeholder="Department" required>
-                <input id="newMemberPassword" type="password" minlength="8" placeholder="Temporary password" required>
-                <button type="submit">Create Member</button>
-              </form>
-            </div>
-
-            <div class="content-card">
-              <h3>Assign Project</h3>
-              <form id="projectForm">
-                <select id="newProjectMember" required>
-                  <option value="">Select member</option>
-                </select>
-                <input id="newProjectTitle" placeholder="Project title" required>
-                <textarea id="newProjectDescription" placeholder="Project description"></textarea>
-                <input id="newProjectPoints" type="number" min="0" placeholder="Points" required>
-                <label for="newProjectDue">Due date</label>
-                <input id="newProjectDue" type="date">
-                <button type="submit">Assign Project</button>
-              </form>
-            </div>
-
-            <div class="content-card">
-              <h3>Add Event</h3>
-              <form id="eventForm">
-                <input id="newEventName" placeholder="Event name" required>
-                <textarea id="newEventDescription" placeholder="Event description"></textarea>
-                <label for="newEventDate">Event date</label>
-                <input id="newEventDate" type="date">
-                <button type="submit">Publish Event</button>
-              </form>
-            </div>
-          </div>
-        </section>
-
-      </main>
-    </div>
+    <span id="logoFallback"
+      style="display:none;color:#829b9c;text-align:center;font-size:13px">
+      Add your official logo as official-logo.png
+    </span>
   </section>
 
-  <div class="bottom-band"></div>
+</main>
+
+<script type="module">
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBvEnJquBEjVr3-jriDFia40Od7wkNtdd0",
+  authDomain: "igma-portal-954bd.firebaseapp.com",
+  projectId: "igma-portal-954bd",
+  storageBucket: "igma-portal-954bd.firebasestorage.app",
+  messagingSenderId: "1062483018148",
+  appId: "1:1062483018148:web:1a5523a18d3df6d1d04131"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const $ = id => document.getElementById(id);
+
+function showMessage(text, error = true) {
+  $("statusMessage").textContent = text;
+  $("statusMessage").style.color =
+    error ? "#b42318" : "#18744c";
+}
+
+function friendlyError(error) {
+  const errors = {
+    "auth/invalid-credential": "Incorrect email or password.",
+    "auth/user-not-found": "Account not found.",
+    "auth/wrong-password": "Incorrect password.",
+    "auth/too-many-requests":
+      "Too many attempts. Please try again later.",
+    "auth/network-request-failed":
+      "Check your internet connection."
+  };
+
+  return errors[error.code] ||
+    "Unable to sign in. Please try again.";
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const button = $("signInButton");
+  button.disabled = true;
+  button.textContent = "SIGNING IN...";
+
+  showMessage("Verifying your account...", false);
+
+  try {
+    await signInWithEmailAndPassword(
+      auth,
+      $("email").value.trim(),
+      $("password").value
+    );
+
+    showMessage("Login successful. Opening your portal...", false);
+
+    // Change this destination to your actual dashboard page.
+    window.location.href = "./dashboard.html";
+
+  } catch (error) {
+    showMessage(friendlyError(error));
+  } finally {
+    button.disabled = false;
+    button.textContent = "IGMA+ SIGN IN";
+  }
+});
+
+$("forgotPassword").addEventListener("click", async event => {
+  event.preventDefault();
+
+  const email = $("email").value.trim();
+
+  if (!email) {
+    showMessage("Enter your email address first.");
+    $("email").focus();
+    return;
+  }
+
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showMessage(
+      "Password reset instructions have been sent.",
+      false
+    );
+  } catch (error) {
+    showMessage(friendlyError(error));
+  }
+});
+</script>
+
 </body>
 </html>
