@@ -14,10 +14,12 @@ button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
 button:disabled{opacity:.6;cursor:wait}
-.brand{font-size:35px;font-weight:950;letter-spacing:-2px;color:var(--teal)}
+.brand{font-size:38px;font-weight:950;letter-spacing:-2px;color:var(--teal)}
 .brand span,.portal-brand span{color:var(--gold)}
 .primary{background:linear-gradient(100deg,var(--blue),var(--teal));border:0;border-radius:25px;color:white;padding:14px 25px;font-weight:bold}
-.message{font-size:12px;min-height:18px;margin:12px 0;overflow-wrap:anywhere}
+.message{font-size:12px;min-height:18px;margin:12px 0;overflow-wrap:anywhere;line-height:1.6}
+.error{color:#b42318!important}
+.success{color:#18744c!important}
 
 /* LOGIN */
 #loginScreen{min-height:100vh;background:white;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4%;padding:45px 6%;max-width:1500px;margin:auto}
@@ -27,15 +29,15 @@ button:disabled{opacity:.6;cursor:wait}
 .login-form h1{font-size:clamp(38px,5vw,60px);line-height:1.04;letter-spacing:-2px;color:var(--teal);margin:18px 0}
 .sub{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:28px}
 .login-form label{display:block;font-size:12px;font-weight:bold;color:var(--teal);margin:17px 0 8px}
-.login-form input{width:100%;height:52px;border:1px solid var(--line);border-radius:12px;background:#eaf0fc;padding:0 15px;outline:none}
+.login-form input{width:100%;height:52px;border:1px solid var(--line);border-radius:12px;background:#f0f4fa;padding:0 15px;outline:none}
 .login-form input:focus{border-color:var(--blue)}
 .login-form .primary{width:100%;margin-top:23px}
 .forgot{display:block;margin-top:20px;color:var(--blue);font-size:13px;text-decoration:none;font-weight:bold}
-.logo-area{height:600px;display:flex;align-items:center;justify-content:center}
-.logo-area img{width:125%;height:125%;max-height:650px;object-fit:contain}
+.logo-area{height:550px;display:flex;align-items:center;justify-content:center}
+.logo-area img{width:100%;height:100%;max-height:550px;object-fit:contain}
 
 /* HEADER */
-header{height:72px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:10px 24px;gap:12px}
+header{min-height:72px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:10px 24px;gap:12px}
 .portal-brand{display:flex;align-items:center;gap:10px;color:var(--teal);font-weight:900}
 .portal-brand img{width:43px;height:43px;object-fit:contain}
 .portal-brand small{display:block;font-size:9px;letter-spacing:1px;color:var(--muted);margin-top:4px}
@@ -79,6 +81,7 @@ main{min-width:0;padding:28px}
 .badge.in-progress{background:#e5efff;color:#315e9b}
 .empty{font-size:13px;color:var(--muted);padding:12px 0}
 .record button{border:0;background:var(--teal);color:white;padding:10px 14px;border-radius:5px;font-size:12px;margin-top:8px}
+.search{width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-bottom:14px}
 
 /* ADMIN */
 .admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
@@ -86,13 +89,14 @@ main{min-width:0;padding:28px}
 .admin-form input,.admin-form textarea,.admin-form select{width:100%;padding:12px;border:1px solid var(--line);border-radius:5px;background:white}
 .admin-form textarea{min-height:75px;resize:vertical}
 .admin-form button{border:0;background:var(--teal);color:white;border-radius:5px;padding:12px;font-weight:bold}
-.search{width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-bottom:14px}
 .avatar{display:inline-flex;width:38px;height:38px;border-radius:50%;background:#e7f2f4;color:var(--teal);align-items:center;justify-content:center;font-weight:bold;margin-right:10px}
+.section-note{font-size:12px;color:var(--muted);line-height:1.6}
 @media(max-width:800px){
- #loginScreen{grid-template-columns:1fr;padding:25px 20px 40px;gap:12px}
+ #loginScreen{grid-template-columns:1fr;padding:20px 20px 40px;gap:5px}
  .login-form{grid-row:2}
- .logo-area{grid-row:1;height:290px}
- .logo-area img{width:100%;height:100%;max-height:290px}
+ .login-form .brand{margin-bottom:20px}
+ .logo-area{grid-row:1;height:220px}
+ .logo-area img{width:100%;height:100%;max-height:220px}
  .layout{display:block}
  .sidebar{display:flex;overflow-x:auto;padding:8px;gap:4px}
  .side-label{display:none}
@@ -108,36 +112,41 @@ main{min-width:0;padding:28px}
 </head>
 <body>
 
+<!-- LOGIN -->
 <section id="loginScreen">
  <div class="login-form">
   <div class="brand">IGMA<span>+</span></div>
   <div class="eyebrow">MEMBER PORTAL · IGMA</div>
   <h1>ACCESS YOUR<br>IGMA ACCOUNT</h1>
-  <p class="sub">Please enter your designated account email and password to proceed.</p>
+  <p class="sub">Please enter your designated creative account and password to proceed.</p>
   <form id="loginForm">
    <label for="email">EMAIL ADDRESS</label>
    <input id="email" type="email" placeholder="name@smcb.igma.edu" autocomplete="username" required>
    <label for="password">PASSWORD</label>
    <input id="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
-   <button class="primary" id="signInButton">IGMA+ SIGN IN</button>
+   <button class="primary" id="signInButton" type="submit">IGMA+ SIGN IN</button>
   </form>
   <a class="forgot" href="#" id="forgotPassword">Forgot your password?</a>
   <div class="message" id="loginMessage" role="status"></div>
  </div>
  <div class="logo-area">
-  <img src="./official-logo.png" alt="Official IgMa logo" onerror="this.style.display='none';document.getElementById('logoFallback').hidden=false">
-  <span id="logoFallback" hidden>Place official-logo.png in the public folder.</span>
+  <img src="./official-logo.png" alt="Official IgMa logo" onerror="this.style.display='none'">
  </div>
 </section>
 
+<!-- MEMBER PORTAL -->
 <section id="portalScreen" hidden>
  <header>
   <div class="portal-brand">
    <img src="./official-logo.png" alt="IgMa logo">
    <div>IGMA<span>+</span> PORTAL<small>INTEGRATED MANAGEMENT SYSTEM</small></div>
   </div>
-  <div class="account"><span id="signedInName">Member</span><button class="logout" id="logoutButton">SIGN OUT</button></div>
+  <div class="account">
+   <span id="signedInName">Member</span>
+   <button class="logout" id="logoutButton">SIGN OUT</button>
+  </div>
  </header>
+
  <div class="layout">
   <aside class="sidebar">
    <div class="side-label">MAIN MENU</div>
@@ -152,11 +161,18 @@ main{min-width:0;padding:28px}
   </aside>
 
   <main>
-   <div class="heading"><p>IGMA+ MANAGEMENT SYSTEM</p><h1 id="pageTitle">Dashboard</h1></div>
+   <div class="heading">
+    <p>IGMA+ MANAGEMENT SYSTEM</p>
+    <h1 id="pageTitle">Dashboard</h1>
+   </div>
    <div class="message" id="portalMessage" role="status"></div>
 
    <section class="panel" id="tab-dashboard">
-    <div class="welcome"><p>YOUR PORTAL OVERVIEW</p><h2>Welcome back, <span id="welcomeName">Member</span>!</h2><p>Here's your latest IgMa+ activity.</p></div>
+    <div class="welcome">
+     <p>YOUR PORTAL OVERVIEW</p>
+     <h2>Welcome back, <span id="welcomeName">Member</span>!</h2>
+     <p>Here's your latest IGMA+ activity.</p>
+    </div>
     <div class="stats">
      <div class="card stat"><span>Pending Projects</span><strong id="pendingCount">0</strong></div>
      <div class="card stat"><span>Completed Projects</span><strong id="completedCount">0</strong></div>
@@ -168,15 +184,38 @@ main{min-width:0;padding:28px}
     </div>
    </section>
 
-   <section class="panel" id="tab-projects" hidden><h2>My Projects</h2><div id="projectList"></div></section>
-   <section class="panel" id="tab-events" hidden><h2>Events and Activities</h2><div id="eventList"></div></section>
-   <section class="panel" id="tab-leaderboard" hidden><h2>Member Rankings</h2><div id="leaderboardList"></div></section>
-   <section class="panel" id="tab-history" hidden><h2>Completed Projects</h2><div id="historyList"></div></section>
-   <section class="panel" id="tab-members" hidden><h2>Member Directory</h2><input class="search" id="memberSearch" placeholder="Search members..."><div id="memberList"></div></section>
+   <section class="panel" id="tab-projects" hidden>
+    <h2>My Projects</h2>
+    <div id="projectList"></div>
+   </section>
 
+   <section class="panel" id="tab-events" hidden>
+    <h2>Events and Activities</h2>
+    <div id="eventList"></div>
+   </section>
+
+   <section class="panel" id="tab-leaderboard" hidden>
+    <h2>Member Rankings</h2>
+    <div id="leaderboardList"></div>
+   </section>
+
+   <section class="panel" id="tab-history" hidden>
+    <h2>Completed Projects</h2>
+    <div id="historyList"></div>
+   </section>
+
+   <section class="panel" id="tab-members" hidden>
+    <h2>Member Directory</h2>
+    <input class="search" id="memberSearch" placeholder="Search members...">
+    <div id="memberList"></div>
+   </section>
+
+   <!-- ADMIN -->
    <section class="panel" id="tab-admin" hidden>
     <h2>Administrator Workspace</h2>
+    <p class="section-note">Manage member accounts, project assignments, and official IGMA activities.</p>
     <div class="admin-grid">
+
      <div class="card">
       <h3>Create Member Account</h3>
       <form class="admin-form" id="memberForm">
@@ -184,29 +223,37 @@ main{min-width:0;padding:28px}
        <input id="newMemberEmail" type="email" placeholder="name@smcb.igma.edu" required>
        <input id="newMemberDepartment" placeholder="Department" required>
        <input id="newMemberPassword" type="password" placeholder="Temporary password (8+ characters)" minlength="8" required>
-       <button>Create Member</button>
+       <button type="submit">Create Member</button>
       </form>
+      <p class="section-note">Creates a Firebase Authentication account and its Firestore profile through your secure Cloud Function.</p>
      </div>
+
      <div class="card">
       <h3>Assign Project</h3>
       <form class="admin-form" id="projectForm">
-       <select id="newProjectMember" required><option value="">Select member</option></select>
+       <select id="newProjectMember" required>
+        <option value="">Select member</option>
+       </select>
        <input id="newProjectTitle" placeholder="Project title" required>
        <textarea id="newProjectDescription" placeholder="Project description"></textarea>
        <input id="newProjectPoints" type="number" min="0" placeholder="Points" required>
-       <label>Due date</label><input id="newProjectDue" type="date">
-       <button>Assign Project</button>
+       <label>Due date</label>
+       <input id="newProjectDue" type="date">
+       <button type="submit">Assign Project</button>
       </form>
      </div>
+
      <div class="card">
       <h3>Publish Event</h3>
       <form class="admin-form" id="eventForm">
        <input id="newEventName" placeholder="Event name" required>
        <textarea id="newEventDescription" placeholder="Event description"></textarea>
-       <label>Event date</label><input id="newEventDate" type="date">
-       <button>Publish Event</button>
+       <label>Event date</label>
+       <input id="newEventDate" type="date">
+       <button type="submit">Publish Event</button>
       </form>
      </div>
+
     </div>
    </section>
   </main>
@@ -215,11 +262,18 @@ main{min-width:0;padding:28px}
 
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,sendPasswordResetEmail,signOut}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import{getFirestore,collection,doc,getDoc,getDocs,addDoc,query,where,serverTimestamp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import{
+ getAuth,onAuthStateChanged,signInWithEmailAndPassword,
+ sendPasswordResetEmail,signOut
+}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import{
+ getFirestore,collection,doc,getDoc,getDocs,addDoc,
+ query,where,serverTimestamp
+}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import{getFunctions,httpsCallable}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
-const config={
+/* FIREBASE CONFIGURATION */
+const firebaseConfig={
  apiKey:"AIzaSyBvEnJquBEjVr3-jriDFia40Od7wkNtdd0",
  authDomain:"igma-portal-954bd.firebaseapp.com",
  projectId:"igma-portal-954bd",
@@ -227,142 +281,232 @@ const config={
  messagingSenderId:"1062483018148",
  appId:"1:1062483018148:web:1a5523a18d3df6d1d04131"
 };
-const app=initializeApp(config),auth=getAuth(app),db=getFirestore(app),functions=getFunctions(app,"asia-southeast1");
-const createMember=httpsCallable(functions,"createMemberAccount");
-const $=id=>document.getElementById(id);
-let user=null,profile=null,members=[],projects=[],events=[],busy=false;
-const titles={dashboard:"Dashboard",projects:"Projects",events:"Events",leaderboard:"Leaderboard",history:"Completed Projects",members:"Members",admin:"Admin Panel"};
-const isAdmin=()=>profile?.role==="admin"&&profile?.active===true;
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const showMsg=(id,s,error=false)=>{$(id).textContent=s;$(id).style.color=error?"#b42318":"#18744c"};
-const date=v=>{if(!v)return"Not specified";let d=v.toDate?v.toDate():new Date(v);return isNaN(d)?"Not specified":d.toLocaleDateString()};
-const badge=s=>`<span class="badge ${s==="completed"?"completed":s==="in-progress"?"in-progress":""}">${esc(s||"pending")}</span>`;
 
-function screen(name){$("loginScreen").hidden=name!=="login";$("portalScreen").hidden=name!=="portal"}
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const functions=getFunctions(app,"asia-southeast1");
+const createMember=httpsCallable(functions,"createMemberAccount");
+
+const $=id=>document.getElementById(id);
+const DOMAIN="@smcb.igma.edu";
+
+let user=null;
+let profile=null;
+let members=[];
+let projects=[];
+let events=[];
+let busy=false;
+let enteringUid=null;
+
+const titles={
+ dashboard:"Dashboard",
+ projects:"Projects",
+ events:"Events",
+ leaderboard:"Leaderboard",
+ history:"Completed Projects",
+ members:"Members",
+ admin:"Admin Panel"
+};
+
+const isAdmin=()=>profile?.role==="admin"&&profile?.active===true;
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+function showMsg(id,message,type="success"){
+ const el=$(id);
+ el.textContent=message;
+ el.className="message "+(type==="error"?"error":"success");
+}
+
+function clearMsg(id){
+ $(id).textContent="";
+ $(id).className="message";
+}
+
+function screen(name){
+ $("loginScreen").hidden=name!=="login";
+ $("portalScreen").hidden=name!=="portal";
+}
+
+function date(value){
+ if(!value)return"Not specified";
+ const d=value?.toDate?value.toDate():new Date(value+"T00:00:00");
+ return isNaN(d.getTime())?"Not specified":d.toLocaleDateString();
+}
+
+function badge(status){
+ const s=status||"pending";
+ return `<span class="badge ${esc(s)}">${esc(s)}</span>`;
+}
+
+function errorText(error){
+ const code=error?.code||"";
+ const messages={
+  "auth/invalid-credential":"Incorrect email or password.",
+  "auth/invalid-login-credentials":"Incorrect email or password.",
+  "auth/user-not-found":"This account does not exist.",
+  "auth/wrong-password":"Incorrect password.",
+  "auth/invalid-email":"Please enter a valid email address.",
+  "auth/user-disabled":"This account has been disabled.",
+  "auth/too-many-requests":"Too many attempts. Please try again later.",
+  "auth/network-request-failed":"Network error. Check your internet connection.",
+  "auth/email-already-in-use":"This email is already registered.",
+  "auth/weak-password":"Your password is too weak.",
+  "permission-denied":"Firebase denied access. Check your Firestore security rules.",
+  "functions/not-found":"The createMemberAccount Cloud Function has not been deployed.",
+  "functions/unauthenticated":"Your administrator session has expired.",
+  "functions/permission-denied":"Only an authorized administrator can create accounts."
+ };
+ return messages[code]||error?.message||"An unexpected error occurred.";
+}
+
+/* NAVIGATION */
 function showTab(name){
  if(!titles[name])return;
- if(name==="admin"&&!isAdmin()){showMsg("portalMessage","Administrator access required.",true);return}
- document.querySelectorAll(".panel").forEach(p=>p.hidden=p.id!=="tab-"+name);
- document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));
+ if(name==="admin"&&!isAdmin()){
+  showMsg("portalMessage","Administrator access required.","error");
+  return;
+ }
+ document.querySelectorAll(".panel").forEach(p=>{
+  p.hidden=p.id!=="tab-"+name;
+ });
+ document.querySelectorAll(".nav").forEach(b=>{
+  b.classList.toggle("active",b.dataset.tab===name);
+ });
  $("pageTitle").textContent=titles[name];
+ clearMsg("portalMessage");
 }
-document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
 
+document.querySelectorAll(".nav").forEach(b=>{
+ b.addEventListener("click",()=>showTab(b.dataset.tab));
+});
+
+/* LOAD PROFILE */
 async function loadProfile(u){
  const snap=await getDoc(doc(db,"members",u.uid));
- if(!snap.exists())throw Error("Member profile not found. Contact your administrator.");
- profile={id:u.uid,...snap.data()};
- if(profile.active!==true)throw Error("Your account is inactive.");
- if(profile.email?.toLowerCase()!==u.email?.toLowerCase())throw Error("Account email does not match.");
+
+ if(!snap.exists()){
+  throw Error("Member profile not found. Your Firestore document ID must match your Firebase Authentication UID.");
+ }
+
+ const data=snap.data();
+
+ if(data.active!==true){
+  throw Error("Your account is inactive. Contact your administrator.");
+ }
+
+ if((data.email||"").toLowerCase()!==(u.email||"").toLowerCase()){
+  throw Error("Your Firestore email does not match your Firebase Authentication email.");
+ }
+
+ profile={id:u.uid,...data};
+
  $("signedInName").textContent=profile.name||u.email;
  $("welcomeName").textContent=profile.name||"Member";
+
  document.body.classList.toggle("is-admin",isAdmin());
 }
 
+/* LOAD DATABASE DATA */
 async function loadData(){
- if(busy)return;busy=true;
+ if(busy)return;
+ busy=true;
+
  try{
+  const memberQuery=getDocs(collection(db,"members"));
+
+  const projectQuery=isAdmin()
+   ?getDocs(collection(db,"projects"))
+   :getDocs(query(collection(db,"projects"),where("assignedUid","==",user.uid)));
+
+  const eventQuery=getDocs(collection(db,"events"));
+
   const [ms,ps,es]=await Promise.all([
-   getDocs(collection(db,"members")),
-   isAdmin()?getDocs(collection(db,"projects")):getDocs(query(collection(db,"projects"),where("assignedUid","==",user.uid))),
-   getDocs(collection(db,"events"))
+   memberQuery,projectQuery,eventQuery
   ]);
+
   members=ms.docs.map(d=>({id:d.id,...d.data()}));
   projects=ps.docs.map(d=>({id:d.id,...d.data()}));
   events=es.docs.map(d=>({id:d.id,...d.data()}));
+
   render();
- }catch(e){console.error(e);showMsg("portalMessage","Unable to load data: "+e.message,true)}
- finally{busy=false}
+
+ }catch(error){
+  console.error("Database loading error:",error);
+  showMsg("portalMessage","Unable to load portal data: "+errorText(error),"error");
+ }finally{
+  busy=false;
+ }
 }
 
+/* DASHBOARD AND CONTENT RENDERING */
 function render(){
  const completed=projects.filter(p=>p.status==="completed");
- $("pendingCount").textContent=projects.length-completed.length;
- $("completedCount").textContent=completed.length;
- $("totalPoints").textContent=profile.points||0;
+ const pending=projects.filter(p=>p.status!=="completed");
 
- const ranking=[...members].sort((a,b)=>(b.points||0)-(a.points||0));
- const top=ranking.slice(0,5);
- $("dashboardLeaderboard").innerHTML=top.map((m,i)=>`<div class="item"><b>#${i+1} ${esc(m.name)}</b><span style="float:right">${Number(m.points||0)} pts</span></div>`).join("")||'<p class="empty">No rankings yet.</p>';
- $("dashboardHistory").innerHTML=completed.slice(0,5).map(p=>`<div class="item"><b>${esc(p.title)}</b><br>${date(p.completedAt)}</div>`).join("")||'<p class="empty">No completed projects yet.</p>';
+ $("pendingCount").textContent=pending.length;
+ $("completedCount").textContent=completed.length;
+ $("totalPoints").textContent=Number(profile.points||0);
+
+ const ranking=[...members].sort((a,b)=>
+  Number(b.points||0)-Number(a.points||0)
+ );
+
+ $("dashboardLeaderboard").innerHTML=ranking.slice(0,5).map((m,i)=>`
+  <div class="item">
+   <b>#${i+1} ${esc(m.name)}</b>
+   <span style="float:right">${Number(m.points||0)} pts</span>
+  </div>
+ `).join("")||'<p class="empty">No rankings yet.</p>';
+
+ $("dashboardHistory").innerHTML=completed.slice(0,5).map(p=>`
+  <div class="item">
+   <b>${esc(p.title)}</b><br>${date(p.completedAt)}
+  </div>
+ `).join("")||'<p class="empty">No completed projects yet.</p>';
 
  $("projectList").innerHTML=projects.map(p=>`
   <article class="record">
-   <h3>${esc(p.title)}</h3>${badge(p.status)}
+   <h3>${esc(p.title)}</h3>
+   ${badge(p.status)}
    <p>${esc(p.description||"No description provided.")}</p>
    <p>Points: ${Number(p.points||0)} · Due: ${date(p.dueDate)}</p>
    ${isAdmin()?`<small>Assigned to: ${esc(p.assignedName||p.assignedUid||"")}</small>`:""}
-  </article>`).join("")||'<p class="empty">No projects assigned yet.</p>';
+  </article>
+ `).join("")||'<p class="empty">No projects assigned yet.</p>';
 
  $("eventList").innerHTML=events.map(e=>`
-  <article class="record"><h3>${esc(e.name)}</h3>
-  <p>${esc(e.description||"")}</p><small>Event date: ${date(e.date)}</small></article>
+  <article class="record">
+   <h3>${esc(e.name)}</h3>
+   <p>${esc(e.description||"No description provided.")}</p>
+   <small>Event date: ${date(e.date)}</small>
+  </article>
  `).join("")||'<p class="empty">No events published yet.</p>';
 
  $("leaderboardList").innerHTML=ranking.map((m,i)=>`
-  <article class="record"><h3>#${i+1} ${esc(m.name)}</h3>
-  <p>${esc(m.department||"Member")}</p><b>${Number(m.points||0)} points</b></article>
+  <article class="record">
+   <h3>#${i+1} ${esc(m.name)}</h3>
+   <p>${esc(m.department||"Member")}</p>
+   <b>${Number(m.points||0)} points</b>
+  </article>
  `).join("")||'<p class="empty">No rankings yet.</p>';
 
  $("historyList").innerHTML=completed.map(p=>`
-  <article class="record"><h3>${esc(p.title)}</h3>${badge("completed")}
-  <p>${esc(p.description||"")}</p><p>Points: ${Number(p.points||0)}</p>
-  <small>Completed: ${date(p.completedAt)}</small></article>
+  <article class="record">
+   <h3>${esc(p.title)}</h3>
+   ${badge("completed")}
+   <p>${esc(p.description||"")}</p>
+   <p>Points: ${Number(p.points||0)}</p>
+   <small>Completed: ${date(p.completedAt)}</small>
+  </article>
  `).join("")||'<p class="empty">No completed projects yet.</p>';
 
  renderMembers();
- if(isAdmin())$("newProjectMember").innerHTML='<option value="">Select member</option>'+members.filter(m=>m.role!=="admin"&&m.active===true).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
-}
 
-function renderMembers(){
- const search=($("memberSearch")?.value||"").toLowerCase();
- const filtered=members.filter(m=>(m.name||"").toLowerCase().includes(search)||(m.email||"").toLowerCase().includes(search)||(m.department||"").toLowerCase().includes(search));
- $("memberList").innerHTML=filtered.map(m=>`
-  <article class="record">
-   <div style="display:flex;align-items:center">
-    <span class="avatar">${esc(m.avatar||String(m.name||"M").split(" ").map(x=>x[0]).join("").slice(0,2))}</span>
-    <div><h3>${esc(m.name)}</h3><small>${esc(m.role||"member")}</small></div>
-   </div>
-   <p>${esc(m.email||"")}</p><p>${esc(m.department||"Member")} · ${Number(m.points||0)} points</p>
-  </article>
- `).join("")||'<p class="empty">No matching members.</p>';
-}
-$("memberSearch").addEventListener("input",renderMembers);
-
-/* LOGIN */
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const b=$("signInButton");b.disabled=true;b.textContent="SIGNING IN...";
- showMsg("loginMessage","Checking account...",false);
- try{
-  const email=$("email").value.trim().toLowerCase();
-  if(!email.endsWith("@smcb.igma.edu"))throw Error("Use your @smcb.igma.edu account.");
-  const result=await signInWithEmailAndPassword(auth,email,$("password").value);
-  user=result.user;await loadProfile(user);screen("portal");showTab("dashboard");await loadData();
- }catch(err){showMsg("loginMessage",err.message,true);if(auth.currentUser)await signOut(auth)}
- finally{b.disabled=false;b.textContent="IGMA+ SIGN IN"}
-});
-
-/* PASSWORD RESET */
-$("forgotPassword").addEventListener("click",async e=>{
- e.preventDefault();const email=$("email").value.trim().toLowerCase();
- if(!email){showMsg("loginMessage","Enter your email address first.",true);return}
- try{await sendPasswordResetEmail(auth,email);showMsg("loginMessage","Password reset email sent.",false)}
- catch(err){showMsg("loginMessage",err.message,true)}
-});
-$("logoutButton").addEventListener("click",()=>signOut(auth));
-
-/* ADMIN: CREATE MEMBER */
-$("memberForm").addEventListener("submit",async e=>{
- e.preventDefault();if(!isAdmin())return;
- const b=e.submitter;b.disabled=true;
- try{
-  const email=$("newMemberEmail").value.trim().toLowerCase();
-  if(!email.endsWith("@smcb.igma.edu"))throw Error("Use the @smcb.igma.edu domain.");
-  await createMember({
-   name:$("newMemberName").value.trim(),email,
-   department:$("newMemberDepartment").value.trim(),
-   password:$("newMemberPassword").value
-  });
-  e.target.reset();showMsg("portalMessage","Member account created.");await loadData();
- }catch(err){showMsg("por
+ if(isAdmin()){
+  $("newProjectMember").innerHTML=
+   '<option value="">Select member</option>'+
+  
