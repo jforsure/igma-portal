@@ -1,35 +1,14 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-
 import {
-  getAuth,
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-
 import {
-  getFirestore,
-  collection,
-  doc,
-  getDoc,
-  getDocs,
-  addDoc,
-  updateDoc,
-  query,
-  where,
-  orderBy,
-  limit,
-  serverTimestamp,
-  writeBatch
+  getFirestore, collection, doc, getDoc, getDocs, addDoc,
+  query, where, writeBatch, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFunctions, httpsCallable } from
+  "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 
-import {
-  getFunctions,
-  httpsCallable
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
-
-// YOUR FIREBASE PROJECT
 const firebaseConfig = {
   apiKey: "AIzaSyBvEnJquBEjVr3-jriDFia40Od7wkNtdd0",
   authDomain: "igma-portal-954bd.firebaseapp.com",
@@ -42,518 +21,224 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const functions = getFunctions(app, "asia-southeast1");
-
-const createMemberAccount = httpsCallable(functions, "createMemberAccount");
-
-let currentUser = null;
-let currentProfile = null;
-let members = [];
-let projects = [];
-let events = [];
+const createMember = httpsCallable(
+  getFunctions(app, "asia-southeast1"), "createMemberAccount"
+);
 
 const $ = id => document.getElementById(id);
-
-function escapeHTML(value = "") {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
-}
-
-function showMessage(id, message, type = "") {
-  const element = $(id);
-  if (!element) return;
-  element.textContent = message;
-  element.className = "message " + type;
-}
-
-function isAdmin() {
-  return currentProfile?.role === "admin";
-}
-
-function requireAdmin() {
-  if (!isAdmin()) {
-    throw new Error("Only administrators can perform this action.");
+const state = { user: null, profile: null, members: [], projects: [], events: [] };
+const message = (text, error = false) => {
+  if ($("portalMessage")) {
+    $("portalMessage").textContent = text;
+    $("portalMessage").style.color = error ? "red" : "green";
   }
-}
+};
 
-function showScreen(screen) {
-  $("loginScreen").classList.toggle("hidden", screen !== "login");
-  $("portalScreen").classList.toggle("hidden", screen !== "portal");
-}
+const admin = () => state.profile?.role === "admin" && state.profile.active === true;
+const clean = value => String(value ?? "").replace(/[&<>"']/g, c =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+);
+const date = value => value?.toDate?.().toLocaleDateString() || "—";
+const show = id => {
+  document.querySelectorAll(".tab-panel").forEach(x => x.hidden = x.id !== `tab-${id}`);
+  document.querySelectorAll(".nav-button").forEach(x =>
+    x.classList.toggle("active", x.dataset.tab === id)
+  );
+  if ($("pageTitle")) $("pageTitle").textContent = id;
+};
 
-function openTab(tab) {
-  if (tab === "admin" && !isAdmin()) return;
+async function load() {
+  const profile = await getDoc(doc(db, "members", state.user.uid));
+  if (!profile.exists()) throw Error("Your member profile was not found.");
 
-  document.querySelectorAll(".tab-panel").forEach(panel => {
-    panel.classList.add("hidden");
+  state.profile = profile.data();
+  if (!state.profile.active) throw Error("Your account is inactive.");
+
+  $("loginScreen").hidden = true;
+  $("portalScreen").hidden = false;
+  $("signedInName").textContent = state.profile.name || state.user.email;
+  $("welcomeName").textContent = state.profile.name || "Member";
+
+  document.querySelectorAll(".admin-only").forEach(x => {
+    x.hidden = !admin();
   });
 
-  document.querySelectorAll(".nav-button").forEach(button => {
-    button.classList.toggle("active", button.dataset.tab === tab);
-  });
-
-  const selected = $("tab-" + tab);
-  if (selected) selected.classList.remove("hidden");
-
-  const titles = {
-    dashboard: "Dashboard",
-    events: "Events",
-    projects: "Projects",
-    leaderboard: "Leaderboard",
-    history: "Project History",
-    members: "Members",
-    admin: "Administrator Workspace"
-  };
-
-  $("pageTitle").textContent = titles[tab] || "Dashboard";
+  await refresh();
 }
 
-function formatDate(value) {
-  if (!value) return "Not specified";
-  if (value.toDate) return value.toDate().toLocaleDateString();
-  return new Date(value + "T00:00:00").toLocaleDateString();
-}
-
-function emptyText(text) {
-  return `<p class="empty">${escapeHTML(text)}</p>`;
-}
-
-function statusClass(status) {
-  return String(status || "pending").toLowerCase().replace(/\s+/g, "-");
-}
-
-function statusBadge(status) {
-  const safe = escapeHTML(status || "pending");
-  return `<span class="status ${statusClass(status)}">${safe}</span>`;
-}
-
-// LOGIN
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  $("signInButton").disabled = true;
-  $("signInButton").textContent = "SIGNING IN...";
-  showMessage("loginMessage", "");
-
-  try {
-    const credential = await signInWithEmailAndPassword(auth, email, password);
-    currentUser = credential.user;
-
-    await loadProfile();
-    await loadPortal();
-
-    showScreen("portal");
-    openTab("dashboard");
-  } catch (error) {
-    console.error(error);
-    const messages = {
-      "auth/invalid-credential": "Incorrect email or password.",
-      "auth/invalid-email": "Please enter a valid email address.",
-      "auth/user-disabled": "This account has been disabled.",
-      "auth/too-many-requests": "Too many attempts. Try again later.",
-      "permission-denied": "Your profile cannot be read. Check Firestore rules and your member document."
-    };
-
-    showMessage(
-      "loginMessage",
-      messages[error.code] || error.message || "Unable to sign in.",
-      "error"
-    );
-
-    if (auth.currentUser) await signOut(auth);
-  } finally {
-    $("signInButton").disabled = false;
-    $("signInButton").textContent = "IGMA+ SIGN IN";
-  }
-});
-
-// LOAD PROFILE
-async function loadProfile() {
-  const profileRef = doc(db, "members", currentUser.uid);
-  const snapshot = await getDoc(profileRef);
-
-  if (!snapshot.exists()) {
-    throw new Error("Your member profile is missing. Ask the administrator to create or link your member profile.");
-  }
-
-  currentProfile = { id: snapshot.id, ...snapshot.data() };
-
-  if (currentProfile.active === false) {
-    await signOut(auth);
-    throw new Error("Your account is not active. Contact the administrator.");
-  }
-
-  $("signedInName").textContent = currentProfile.name || currentUser.email;
-  $("userPill").textContent = currentProfile.role || "member";
-  $("welcomeName").textContent = currentProfile.name || "Member";
-
-  document.querySelectorAll(".admin-only").forEach(element => {
-    element.classList.toggle("hidden", !isAdmin());
-  });
-}
-
-// LOAD FIRESTORE DATA
-async function loadPortal() {
-  const [memberSnapshot, projectSnapshot, eventSnapshot] = await Promise.all([
+async function refresh() {
+  const [members, projects, events] = await Promise.all([
     getDocs(collection(db, "members")),
-    getDocs(collection(db, "projects")),
+    admin()
+      ? getDocs(collection(db, "projects"))
+      : getDocs(query(collection(db, "projects"), where("assignedUid", "==", state.user.uid))),
     getDocs(collection(db, "events"))
   ]);
 
-  members = memberSnapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-  projects = projectSnapshot.docs.map(item => ({ id: item.id, ...item.data() }));
-  events = eventSnapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+  state.members = members.docs.map(d => ({ id: d.id, ...d.data() }));
+  state.projects = projects.docs.map(d => ({ id: d.id, ...d.data() }));
+  state.events = events.docs.map(d => ({ id: d.id, ...d.data() }));
 
-  renderAll();
+  render();
 }
 
-function visibleProjects() {
-  if (isAdmin()) return projects;
-  return projects.filter(project =>
-    project.assignedUid === currentUser.uid ||
-    project.assignedEmail === currentUser.email
-  );
+function render() {
+  const completed = state.projects.filter(p => p.status === "completed");
+  const pending = state.projects.filter(p => p.status !== "completed");
+
+  $("pendingCount").textContent = pending.length;
+  $("completedCount").textContent = completed.length;
+  $("totalPoints").textContent = state.profile.points || 0;
+
+  const list = (id, items, html) => {
+    $(id).innerHTML = items.length ? items.map(html).join("") : "<p>Nothing here yet.</p>";
+  };
+
+  list("projectList", state.projects, p => `
+    <article>
+      <h3>${clean(p.title)}</h3>
+      <p>${clean(p.description)}</p>
+      <p>${clean(p.status)} · ${p.points || 0} points</p>
+      ${admin() && p.status !== "completed"
+        ? `<button data-complete="${p.id}">Mark complete</button>` : ""}
+    </article>`);
+
+  list("eventList", state.events, e => `
+    <article><h3>${clean(e.name)}</h3>
+    <p>${clean(e.description)}</p><p>${date(e.date)}</p></article>`);
+
+  const ranked = [...state.members].sort((a, b) => (b.points || 0) - (a.points || 0));
+  list("memberList", state.members, m =>
+    `<p>${clean(m.name)} · ${clean(m.department)}</p>`);
+  list("leaderboardList", ranked, (m, i) =>
+    `<p>${ranked.indexOf(m) + 1}. ${clean(m.name)} — ${m.points || 0} points</p>`);
+  list("dashboardLeaderboard", ranked.slice(0, 5), m =>
+    `<p>${clean(m.name)} — ${m.points || 0} points</p>`);
+  list("historyList", completed, p =>
+    `<p>${clean(p.title)} — ${p.points || 0} points</p>`);
+  list("dashboardHistory", completed.slice(0, 5), p =>
+    `<p>${clean(p.title)}</p>`);
+
+  if ($("newProjectMember")) {
+    $("newProjectMember").innerHTML = state.members.map(m =>
+      `<option value="${m.id}">${clean(m.name)}</option>`).join("");
+  }
 }
 
-function renderAll() {
-  renderDashboard();
-  renderProjects();
-  renderEvents();
-  renderMembers();
-  renderLeaderboard();
-  renderHistory();
-}
-
-function renderDashboard() {
-  const ownProjects = visibleProjects();
-  const pending = ownProjects.filter(p => p.status !== "completed").length;
-  const completed = ownProjects.filter(p => p.status === "completed").length;
-  const points = Number(currentProfile.points || 0);
-
-  $("pendingCount").textContent = pending;
-  $("completedCount").textContent = completed;
-  $("totalPoints").textContent = points;
-
-  $("recentActivity").innerHTML = ownProjects.length
-    ? ownProjects.slice(0, 6).map(p => `
-      <div class="record">
-        <div>${escapeHTML(p.title)}
-          <small>${escapeHTML(p.assignedEmail || "")}</small>
-        </div>
-        ${statusBadge(p.status)}
-      </div>`).join("")
-    : emptyText("No projects assigned yet.");
-
-  const leaders = [...members]
-    .sort((a, b) => Number(b.points || 0) - Number(a.points || 0))
-    .slice(0, 5);
-
-  $("dashboardLeaderboard").innerHTML = leaders.length
-    ? leaders.map((m, index) => `
-      <div class="record">
-        <div>${index + 1}. ${escapeHTML(m.name || m.email)}
-          <small>${escapeHTML(m.department || "No department")}</small>
-        </div>
-        <strong>${Number(m.points || 0)} pts</strong>
-      </div>`).join("")
-    : emptyText("No leaderboard data yet.");
-
-  const completedProjects = ownProjects
-    .filter(p => p.status === "completed")
-    .slice(0, 4);
-
-  $("dashboardHistory").innerHTML = completedProjects.length
-    ? completedProjects.map(p => `
-      <div class="record">
-        <div>${escapeHTML(p.title)}
-          <small>${formatDate(p.completedAt)}</small>
-        </div>
-        <strong>${Number(p.points || 0)} pts</strong>
-      </div>`).join("")
-    : emptyText("No completed projects yet.");
-}
-
-function renderProjects() {
-  const list = visibleProjects();
-
-  $("projectList").innerHTML = list.length ? `
-    <table>
-      <thead>
-        <tr>
-          <th>Project</th>
-          <th>Member</th>
-          <th>Status</th>
-          <th>Points</th>
-          <th>Due</th>
-          ${isAdmin() ? "<th>Action</th>" : ""}
-        </tr>
-      </thead>
-      <tbody>
-        ${list.map(p => `
-          <tr>
-            <td>${escapeHTML(p.title)}</td>
-            <td>${escapeHTML(p.assignedEmail || "—")}</td>
-            <td>${statusBadge(p.status)}</td>
-            <td>${Number(p.points || 0)}</td>
-            <td>${formatDate(p.dueDate)}</td>
-            ${isAdmin() ? `
-              <td>
-                ${p.status !== "completed"
-                  ? `<button class="small-button" data-complete="${p.id}">Complete</button>`
-                  : "Done"}
-              </td>` : ""}
-          </tr>`).join("")}
-      </tbody>
-    </table>` : emptyText("No projects have been created.");
-
-  document.querySelectorAll("[data-complete]").forEach(button => {
-    button.addEventListener("click", () => completeProject(button.dataset.complete));
-  });
-}
-
-function renderEvents() {
-  $("eventList").innerHTML = events.length
-    ? events.sort((a, b) => String(a.date || "").localeCompare(String(b.date || "")))
-      .map(event => `
-        <article class="data-card">
-          <h3>${escapeHTML(event.title)}</h3>
-          <p>${escapeHTML(event.description || "No description")}</p>
-          <small>Event date: ${formatDate(event.date)}</small>
-        </article>`).join("")
-    : emptyText("No events have been added.");
-}
-
-function renderMembers() {
-  const list = isAdmin()
-    ? members
-    : members.filter(m => m.id === currentUser.uid);
-
-  $("memberList").innerHTML = list.length ? `
-    <table>
-      <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Role</th><th>Points</th></tr></thead>
-      <tbody>
-        ${list.map(m => `
-          <tr>
-            <td>${escapeHTML(m.name || "")}</td>
-            <td>${escapeHTML(m.email || "")}</td>
-            <td>${escapeHTML(m.department || "")}</td>
-            <td>${escapeHTML(m.role || "member")}</td>
-            <td>${Number(m.points || 0)}</td>
-          </tr>`).join("")}
-      </tbody>
-    </table>` : emptyText("No member profiles found.");
-}
-
-function renderLeaderboard() {
-  const leaders = [...members]
-    .sort((a, b) => Number(b.points || 0) - Number(a.points || 0));
-
-  $("leaderboardList").innerHTML = leaders.length
-    ? leaders.map((m, index) => `
-      <div class="record">
-        <div><strong>#${index + 1} ${escapeHTML(m.name || m.email)}</strong>
-          <small>${escapeHTML(m.department || "No department")}</small>
-        </div>
-        <strong>${Number(m.points || 0)} pts</strong>
-      </div>`).join("")
-    : emptyText("No members available.");
-}
-
-function renderHistory() {
-  const completed = visibleProjects().filter(p => p.status === "completed");
-
-  $("historyList").innerHTML = completed.length
-    ? completed.map(p => `
-      <article class="data-card">
-        <h3>${escapeHTML(p.title)}</h3>
-        <p>${escapeHTML(p.description || "")}</p>
-        <small>Member: ${escapeHTML(p.assignedEmail || "")}</small><br>
-        <small>Completed: ${formatDate(p.completedAt)}</small><br>
-        <strong>${Number(p.points || 0)} points</strong>
-      </article>`).join("")
-    : emptyText("No completed projects yet.");
-}
-
-// NAVIGATION
-document.querySelectorAll(".nav-button").forEach(button => {
-  button.addEventListener("click", () => openTab(button.dataset.tab));
-});
-
-$("logoutButton").addEventListener("click", async () => {
-  await signOut(auth);
-  currentUser = null;
-  currentProfile = null;
-  showScreen("login");
-  $("loginForm").reset();
-});
-
-// OPEN ADMIN FORMS
-$("addMemberButton").addEventListener("click", () => openTab("admin"));
-$("addProjectButton").addEventListener("click", () => openTab("admin"));
-$("addEventButton").addEventListener("click", () => openTab("admin"));
-
-// CREATE MEMBER THROUGH SECURE CLOUD FUNCTION
-$("memberForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
+$("loginForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
   try {
-    requireAdmin();
+    await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    message("");
+  } catch (err) {
+    $("loginMessage").textContent = err.message;
+  }
+});
 
-    const result = await createMemberAccount({
+$("logoutButton")?.addEventListener("click", () => signOut(auth));
+
+document.querySelectorAll(".nav-button").forEach(button =>
+  button.addEventListener("click", () => show(button.dataset.tab))
+);
+
+$("memberForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!admin()) return message("Admin access required.", true);
+  try {
+    await createMember({
       name: $("newMemberName").value.trim(),
       email: $("newMemberEmail").value.trim(),
       department: $("newMemberDepartment").value.trim(),
       password: $("newMemberPassword").value
     });
-
-    $("memberForm").reset();
-    showMessage("portalMessage", "Member account created successfully.", "success");
-    await loadPortal();
-  } catch (error) {
-    console.error(error);
-    showMessage("portalMessage", error.message, "error");
-  }
+    e.target.reset();
+    await refresh();
+    message("Member created.");
+  } catch (err) { message(err.message, true); }
 });
 
-// CREATE PROJECT
-$("projectForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
+$("projectForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!admin()) return message("Admin access required.", true);
   try {
-    requireAdmin();
-
-    const email = $("newProjectMember").value.trim().toLowerCase();
-    const member = members.find(m => (m.email || "").toLowerCase() === email);
-
-    if (!member) throw new Error("Member not found. Create the member account first.");
-
+    const uid = $("newProjectMember").value;
+    const member = state.members.find(m => m.id === uid);
     await addDoc(collection(db, "projects"), {
       title: $("newProjectTitle").value.trim(),
       description: $("newProjectDescription").value.trim(),
-      assignedUid: member.id,
-      assignedEmail: member.email,
-      points: Number($("newProjectPoints").value),
-      dueDate: $("newProjectDue").value || "",
+      points: Number($("newProjectPoints").value) || 0,
+      dueDate: $("newProjectDue").value || null,
+      assignedUid: uid,
+      assignedName: member?.name || "",
       status: "pending",
-      createdAt: serverTimestamp(),
-      completedAt: null,
-      pointsAwarded: false
+      pointsAwarded: false,
+      createdAt: serverTimestamp()
     });
-
-    $("projectForm").reset();
-    showMessage("portalMessage", "Project saved to Firebase.", "success");
-    await loadPortal();
-  } catch (error) {
-    showMessage("portalMessage", error.message, "error");
-  }
+    e.target.reset();
+    await refresh();
+    message("Project created.");
+  } catch (err) { message(err.message, true); }
 });
 
-// COMPLETE PROJECT AND AWARD POINTS ONCE
-async function completeProject(projectId) {
+$("eventForm")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!admin()) return message("Admin access required.", true);
   try {
-    requireAdmin();
+    await addDoc(collection(db, "events"), {
+      name: $("newEventName").value.trim(),
+      description: $("newEventDescription").value.trim(),
+      date: $("newEventDate").value || null,
+      createdAt: serverTimestamp()
+    });
+    e.target.reset();
+    await refresh();
+    message("Event created.");
+  } catch (err) { message(err.message, true); }
+});
 
-    const projectRef = doc(db, "projects", projectId);
-    const projectSnapshot = await getDoc(projectRef);
+$("projectList")?.addEventListener("click", async e => {
+  const id = e.target.dataset.complete;
+  if (!id || !admin()) return;
+  try {
+    const project = state.projects.find(p => p.id === id);
+    if (!project || project.status === "completed" || project.pointsAwarded) return;
 
-    if (!projectSnapshot.exists()) throw new Error("Project not found.");
-
-    const project = projectSnapshot.data();
-    if (project.status === "completed" || project.pointsAwarded) {
-      throw new Error("This project has already been completed and awarded.");
-    }
-
-    const memberRef = doc(db, "members", project.assignedUid);
-    const memberSnapshot = await getDoc(memberRef);
-
-    if (!memberSnapshot.exists()) throw new Error("Assigned member profile not found.");
-
-    const member = memberSnapshot.data();
-    const points = Number(project.points || 0);
     const batch = writeBatch(db);
+    const projectRef = doc(db, "projects", id);
+    const memberRef = doc(db, "members", project.assignedUid);
+    const member = state.members.find(m => m.id === project.assignedUid);
+    if (!member) throw Error("Member not found.");
 
     batch.update(projectRef, {
-      status: "completed",
-      completedAt: serverTimestamp(),
-      pointsAwarded: true
+      status: "completed", pointsAwarded: true,
+      completedAt: serverTimestamp()
     });
-
     batch.update(memberRef, {
-      points: Number(member.points || 0) + points
+      points: (member.points || 0) + (project.points || 0)
     });
-
-    const transactionRef = doc(collection(db, "pointTransactions"));
-    batch.set(transactionRef, {
+    batch.set(doc(collection(db, "pointTransactions")), {
       memberUid: project.assignedUid,
-      memberEmail: project.assignedEmail,
-      projectId,
-      projectTitle: project.title,
-      points,
-      type: "project_completion",
-      createdAt: serverTimestamp(),
-      createdBy: currentUser.uid
+      projectId: id,
+      points: project.points || 0,
+      createdAt: serverTimestamp()
     });
 
     await batch.commit();
-
-    showMessage("portalMessage", "Project completed and points awarded.", "success");
-    await loadProfile();
-    await loadPortal();
-  } catch (error) {
-    showMessage("portalMessage", error.message, "error");
-  }
-}
-
-// CREATE EVENT
-$("eventForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  try {
-    requireAdmin();
-
-    await addDoc(collection(db, "events"), {
-      title: $("newEventName").value.trim(),
-      description: $("newEventDescription").value.trim(),
-      date: $("newEventDate").value,
-      createdAt: serverTimestamp(),
-      createdBy: currentUser.uid
-    });
-
-    $("eventForm").reset();
-    showMessage("portalMessage", "Event saved to Firebase.", "success");
-    await loadPortal();
-  } catch (error) {
-    showMessage("portalMessage", error.message, "error");
-  }
+    await refresh();
+    message("Project completed and points awarded.");
+  } catch (err) { message(err.message, true); }
 });
 
-// AUTH STATE
 onAuthStateChanged(auth, async user => {
+  state.user = user;
   if (!user) {
-    currentUser = null;
-    currentProfile = null;
-    showScreen("login");
+    $("loginScreen").hidden = false;
+    $("portalScreen").hidden = true;
     return;
   }
-
-  try {
-    currentUser = user;
-    await loadProfile();
-    await loadPortal();
-    showScreen("portal");
-    openTab("dashboard");
-  } catch (error) {
-    console.error(error);
-    showScreen("login");
-    showMessage("loginMessage", error.message, "error");
+  try { await load(); }
+  catch (err) {
+    message(err.message, true);
     await signOut(auth);
   }
 });
