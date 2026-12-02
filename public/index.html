@@ -3,258 +3,212 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101d3b">
-  <title>IgMa+ | Management Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#086080">
+  <title>IgMa+ Portal</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
+
   <div class="top-band"></div>
 
-  <!-- LOGIN -->
+  <!-- LOGIN PAGE -->
   <section id="loginScreen" class="login-screen">
-    <div class="login-card">
-      <div class="logo-wrap">
-        <img id="officialLogo" src="./official-logo.png" alt="IgMa+ Official Logo">
+    <div class="login-content">
+
+      <div class="login-left">
+        <h1 class="logo-text">IGMA<span>+</span></h1>
+
+        <h2>ACCESS YOUR IGMA<br>ACCOUNT</h2>
+
+        <p class="instruction">
+          Please enter your designated creative account and password to proceed.
+        </p>
+
+        <form id="loginForm">
+          <label class="visually-hidden" for="email">Email address</label>
+          <input
+            id="email"
+            type="email"
+            placeholder="Email address"
+            autocomplete="username"
+            required
+          >
+
+          <label class="visually-hidden" for="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            placeholder="Password"
+            autocomplete="current-password"
+            required
+          >
+
+          <button id="signInButton" type="submit">
+            IGMA<span>+</span>
+          </button>
+        </form>
+
+        <p id="loginMessage" class="message"></p>
       </div>
-      <div class="login-heading">WELCOME TO</div>
-      <h1>IgMa+ <span>PORTAL</span></h1>
-      <p class="login-subtitle">Integrated Management Portal</p>
-      <div class="gold-line"></div>
 
-      <form id="loginForm">
-        <label for="email">EMAIL ADDRESS</label>
-        <input id="email" type="email" placeholder="Enter your email address" required>
+      <div class="login-right">
+        <img
+          id="officialLogo"
+          src="./official-logo.png"
+          alt="IgMa+ Official Logo"
+        >
+      </div>
 
-        <label for="password">PASSWORD</label>
-        <input id="password" type="password" placeholder="Enter your password" required>
-
-        <button id="signInButton" type="submit">IGMA+ SIGN IN</button>
-      </form>
-      <p id="loginMessage" class="message"></p>
-      <p class="login-footer">OFFICIAL IgMa+ MANAGEMENT PORTAL</p>
     </div>
   </section>
 
-  <!-- PORTAL -->
+  <!-- PORTAL AFTER LOGIN -->
   <section id="portalScreen" hidden>
+
     <header class="topbar">
       <div class="brand">
         <img src="./official-logo.png" alt="IgMa+">
         <div>
-          <strong>IgMa+ <span>PORTAL</span></strong>
-          <small>MANAGEMENT SYSTEM</small>
+          <strong>IGMA<span>+</span> PORTAL</strong>
+          <small>INTEGRATED MANAGEMENT SYSTEM</small>
         </div>
       </div>
 
       <div class="account-area">
-        <div class="user-indicator"></div>
         <span id="signedInName">Member</span>
-        <button id="logoutButton" class="logout-button">SIGN OUT</button>
+        <button id="logoutButton">SIGN OUT</button>
       </div>
     </header>
 
     <div class="portal-layout">
+
       <aside class="sidebar">
-        <div class="side-label">MAIN MENU</div>
-        <button class="nav-button active" data-tab="dashboard">◈ <span>Dashboard</span></button>
-        <button class="nav-button" data-tab="projects">▤ <span>Projects</span></button>
-        <button class="nav-button" data-tab="events">◇ <span>Events</span></button>
-        <button class="nav-button" data-tab="leaderboard">♛ <span>Leaderboard</span></button>
-        <button class="nav-button" data-tab="history">◷ <span>Completed Projects</span></button>
-        <button class="nav-button" data-tab="members">♙ <span>Members</span></button>
+        <p class="side-label">MAIN MENU</p>
+        <button class="nav-button active" data-tab="dashboard">Dashboard</button>
+        <button class="nav-button" data-tab="projects">Projects</button>
+        <button class="nav-button" data-tab="events">Events</button>
+        <button class="nav-button" data-tab="leaderboard">Leaderboard</button>
+        <button class="nav-button" data-tab="history">Completed Projects</button>
+        <button class="nav-button" data-tab="members">Members</button>
 
-        <div class="side-label admin-label admin-only" hidden>ADMINISTRATION</div>
-        <button class="nav-button admin-only" data-tab="admin" hidden>⚙ <span>Admin Panel</span></button>
-
-        <div class="sidebar-footer">
-          <span class="gold-dot"></span> IgMa+ MANAGEMENT
-        </div>
+        <p class="side-label admin-only" hidden>ADMINISTRATION</p>
+        <button class="nav-button admin-only" data-tab="admin" hidden>Admin Panel</button>
       </aside>
 
       <main class="main-content">
-        <div class="page-top">
+        <div class="page-heading">
           <div>
             <p class="eyebrow">IGMA+ MANAGEMENT SYSTEM</p>
             <h1 id="pageTitle">Dashboard</h1>
           </div>
-          <div class="date-label" id="todayLabel"></div>
         </div>
 
         <p id="portalMessage" class="message"></p>
 
-        <!-- DASHBOARD -->
         <section id="tab-dashboard" class="tab-panel">
           <div class="welcome-panel">
-            <div>
-              <p class="eyebrow">YOUR PORTAL OVERVIEW</p>
-              <h2>Welcome back, <span id="welcomeName">Member</span>.</h2>
-              <p>Here's your latest IgMa+ activity and performance.</p>
-            </div>
-            <div class="welcome-mark">+</div>
+            <p>YOUR PORTAL OVERVIEW</p>
+            <h2>Welcome back, <span id="welcomeName">Member</span>!</h2>
+            <p>Here's your latest IgMa+ activity.</p>
           </div>
 
           <div class="stats-grid">
             <div class="stat-card">
-              <div class="stat-icon">▤</div>
-              <div class="stat-label">PENDING PROJECTS</div>
+              <span>Pending Projects</span>
               <strong id="pendingCount">0</strong>
-              <small>Awaiting completion</small>
             </div>
             <div class="stat-card">
-              <div class="stat-icon">✓</div>
-              <div class="stat-label">COMPLETED PROJECTS</div>
+              <span>Completed Projects</span>
               <strong id="completedCount">0</strong>
-              <small>Successfully completed</small>
             </div>
             <div class="stat-card">
-              <div class="stat-icon">★</div>
-              <div class="stat-label">TOTAL POINTS</div>
+              <span>Total Points</span>
               <strong id="totalPoints">0</strong>
-              <small>Your earned points</small>
             </div>
           </div>
 
           <div class="dashboard-columns">
             <div class="content-card">
-              <div class="card-heading">
-                <div>
-                  <p class="eyebrow">PERFORMANCE</p>
-                  <h3>Leaderboard</h3>
-                </div>
-                <span class="heading-symbol">♛</span>
-              </div>
+              <h3>Leaderboard</h3>
               <div id="dashboardLeaderboard"></div>
             </div>
-
             <div class="content-card">
-              <div class="card-heading">
-                <div>
-                  <p class="eyebrow">PROJECT RECORDS</p>
-                  <h3>Previous Completed Projects</h3>
-                </div>
-                <span class="heading-symbol">◷</span>
-              </div>
+              <h3>Previous Completed Projects</h3>
               <div id="dashboardHistory"></div>
             </div>
           </div>
         </section>
 
-        <!-- PROJECTS -->
         <section id="tab-projects" class="tab-panel" hidden>
-          <div class="section-intro">
-            <p class="eyebrow">WORK MANAGEMENT</p>
-            <h2>Projects</h2>
-            <p>View your assigned projects and their current status.</p>
-          </div>
-          <div id="projectList" class="record-list"></div>
+          <h2>Projects</h2>
+          <div id="projectList"></div>
         </section>
 
-        <!-- EVENTS -->
         <section id="tab-events" class="tab-panel" hidden>
-          <div class="section-intro">
-            <p class="eyebrow">ACTIVITIES AND SCHEDULES</p>
-            <h2>Events</h2>
-            <p>Explore upcoming and recorded IgMa+ events.</p>
-          </div>
-          <div id="eventList" class="record-list"></div>
+          <h2>Events</h2>
+          <div id="eventList"></div>
         </section>
 
-        <!-- LEADERBOARD -->
         <section id="tab-leaderboard" class="tab-panel" hidden>
-          <div class="section-intro">
-            <p class="eyebrow">MEMBER PERFORMANCE</p>
-            <h2>Leaderboard</h2>
-            <p>Member rankings based on accumulated points.</p>
-          </div>
-          <div class="content-card">
-            <div id="leaderboardList"></div>
-          </div>
+          <h2>Leaderboard</h2>
+          <div id="leaderboardList"></div>
         </section>
 
-        <!-- HISTORY -->
         <section id="tab-history" class="tab-panel" hidden>
-          <div class="section-intro">
-            <p class="eyebrow">PROJECT ARCHIVE</p>
-            <h2>Completed Projects</h2>
-            <p>A record of successfully completed projects.</p>
-          </div>
-          <div id="historyList" class="record-list"></div>
+          <h2>Completed Projects</h2>
+          <div id="historyList"></div>
         </section>
 
-        <!-- MEMBERS -->
         <section id="tab-members" class="tab-panel" hidden>
-          <div class="section-intro">
-            <p class="eyebrow">COMMUNITY DIRECTORY</p>
-            <h2>Members</h2>
-            <p>View the registered IgMa+ members.</p>
-          </div>
-          <div class="content-card">
-            <div id="memberList"></div>
-          </div>
+          <h2>Members</h2>
+          <div id="memberList"></div>
         </section>
 
-        <!-- ADMIN -->
         <section id="tab-admin" class="tab-panel" hidden>
-          <div class="section-intro">
-            <p class="eyebrow">PORTAL MANAGEMENT</p>
-            <h2>Administrator Workspace</h2>
-            <p>Manage member accounts, assign projects, and publish events.</p>
-          </div>
+          <h2>Administrator Workspace</h2>
 
           <div class="admin-grid">
             <div class="content-card">
-              <p class="eyebrow">MEMBER MANAGEMENT</p>
               <h3>Create Member Account</h3>
               <form id="memberForm">
-                <label>FULL NAME</label>
-                <input id="newMemberName" placeholder="Member's full name" required>
-                <label>EMAIL ADDRESS</label>
-                <input id="newMemberEmail" type="email" placeholder="Member's email" required>
-                <label>DEPARTMENT</label>
+                <input id="newMemberName" placeholder="Full name" required>
+                <input id="newMemberEmail" type="email" placeholder="Email" required>
                 <input id="newMemberDepartment" placeholder="Department" required>
-                <label>TEMPORARY PASSWORD</label>
-                <input id="newMemberPassword" type="password" minlength="8" placeholder="At least 8 characters" required>
-                <button type="submit">CREATE MEMBER</button>
+                <input id="newMemberPassword" type="password" minlength="8" placeholder="Temporary password" required>
+                <button type="submit">Create Member</button>
               </form>
             </div>
 
             <div class="content-card">
-              <p class="eyebrow">PROJECT MANAGEMENT</p>
-              <h3>Assign New Project</h3>
+              <h3>Assign Project</h3>
               <form id="projectForm">
-                <label>ASSIGN TO MEMBER</label>
                 <select id="newProjectMember" required>
                   <option value="">Select member</option>
                 </select>
-                <label>PROJECT TITLE</label>
                 <input id="newProjectTitle" placeholder="Project title" required>
-                <label>DESCRIPTION</label>
-                <textarea id="newProjectDescription" placeholder="Project details"></textarea>
-                <label>POINTS</label>
+                <textarea id="newProjectDescription" placeholder="Project description"></textarea>
                 <input id="newProjectPoints" type="number" min="0" placeholder="Points" required>
-                <label>DUE DATE</label>
+                <label for="newProjectDue">Due date</label>
                 <input id="newProjectDue" type="date">
-                <button type="submit">ASSIGN PROJECT</button>
+                <button type="submit">Assign Project</button>
               </form>
             </div>
 
             <div class="content-card">
-              <p class="eyebrow">EVENT MANAGEMENT</p>
-              <h3>Publish New Event</h3>
+              <h3>Add Event</h3>
               <form id="eventForm">
-                <label>EVENT NAME</label>
                 <input id="newEventName" placeholder="Event name" required>
-                <label>DESCRIPTION</label>
-                <textarea id="newEventDescription" placeholder="Event details"></textarea>
-                <label>EVENT DATE</label>
+                <textarea id="newEventDescription" placeholder="Event description"></textarea>
+                <label for="newEventDate">Event date</label>
                 <input id="newEventDate" type="date">
-                <button type="submit">PUBLISH EVENT</button>
+                <button type="submit">Publish Event</button>
               </form>
             </div>
           </div>
         </section>
+
       </main>
     </div>
   </section>
