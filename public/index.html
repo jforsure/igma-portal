@@ -510,3 +510,343 @@ function render(){
   $("newProjectMember").innerHTML=
    '<option value="">Select member</option>'+
   
+  $("newProjectMember").innerHTML =
+   '<option value="">Select member</option>' +
+   members.filter(m => m.active === true).map(m =>
+    `<option value="${esc(m.id)}">${esc(m.name)} — ${esc(m.department || "")}</option>`
+   ).join("");
+ }
+}
+
+/* MEMBER DIRECTORY */
+function renderMembers(){
+ const term = $("memberSearch").value.trim().toLowerCase();
+
+ const filtered = members.filter(m =>
+  m.active === true &&
+  [m.name,m.email,m.department].some(v =>
+   String(v || "").toLowerCase().includes(term)
+  )
+ );
+
+ $("memberList").innerHTML = filtered.map(m => `
+  <article class="record">
+   <span class="avatar">${esc(m.avatar || (m.name || "M").slice(0,2).toUpperCase())}</span>
+   <b>${esc(m.name)}</b>
+   <p>${esc(m.department || "Member")}</p>
+   <p>${Number(m.points || 0)} points</p>
+  </article>
+ `).join("") || '<p class="empty">No members found.</p>';
+}
+
+$("memberSearch").addEventListener("input",renderMembers);
+
+/* LOGIN */
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const email=$("email").value.trim().toLowerCase();
+ const password=$("password").value;
+ const btn=$("signInButton");
+
+ clearMsg("loginMessage");
+
+ if(!email.endsWith(DOMAIN)){
+  showMsg("loginMessage","Use your official "+DOMAIN+" email address.","error");
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent="SIGNING IN...";
+
+ try{
+  await signInWithEmailAndPassword(auth,email,password);
+ }catch(err){
+  showMsg("loginMessage",errorText(err),"error");
+ }finally{
+  btn.disabled=false;
+  btn.textContent="IGMA+ SIGN IN";
+ }
+});
+
+/* PASSWORD RESET */
+$("forgotPassword").addEventListener("click",async e=>{
+ e.preventDefault();
+
+ const email=$("email").value.trim().toLowerCase();
+
+ if(!email){
+  showMsg("loginMessage","Enter your email address first.","error");
+  return;
+ }
+
+ if(!email.endsWith(DOMAIN)){
+  showMsg("loginMessage","Use your official IGMA email.","error");
+  return;
+ }
+
+ try{
+  await sendPasswordResetEmail(auth,email);
+  showMsg("loginMessage","Password reset email sent. Check your inbox.");
+ }catch(err){
+  showMsg("loginMessage",errorText(err),"error");
+ }
+});
+
+/* LOGOUT */
+$("logoutButton").addEventListener("click",async()=>{
+ try{
+  await signOut(auth);
+  profile=null;
+  user=null;
+  document.body.classList.remove("is-admin");
+  screen("login");
+  $("password").value="";
+  clearMsg("loginMessage");
+ }catch(err){
+  showMsg("portalMessage",errorText(err),"error");
+ }
+});
+
+/* REFRESH */
+$("refreshButton").addEventListener("click",loadData);
+
+/* CREATE MEMBER */
+$("memberForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const btn=e.submitter;
+ btn.disabled=true;
+
+ try{
+  if(!isAdmin())throw Error("Administrator access required.");
+
+  const name=$("newMemberName").value.trim();
+  const email=$("newMemberEmail").value.trim().toLowerCase();
+  const department=$("newMemberDepartment").value.trim();
+  const password=$("newMemberPassword").value;
+
+  if(!email.endsWith(DOMAIN))
+   throw Error("Email must end with "+DOMAIN+".");
+
+  if(password.length<8)
+   throw Error("Password must contain at least 8 characters.");
+
+  const result=await createMember({
+   name,
+   email,
+   department,
+   password
+  });
+
+  showMsg(
+   "portalMessage",
+   "Member created successfully. UID: "+result.data.uid
+  );
+
+  e.target.reset();
+  await loadData();
+
+ }catch(err){
+  showMsg("portalMessage",errorText(err),"error");
+ }finally{
+  btn.disabled=false;
+ }
+});
+
+/* ASSIGN PROJECT */
+$("projectForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const btn=e.submitter;
+ btn.disabled=true;
+
+ try{
+  if(!isAdmin())throw Error("Administrator access required.");
+
+  const uid=$("newProjectMember").value;
+  const member=members.find(m=>m.id===uid);
+
+  if(!member)throw Error("Select a valid member.");
+
+  const points=Number($("newProjectPoints").value);
+
+  if(!Number.isFinite(points)||points<0)
+   throw Error("Invalid project points.");
+
+  await addDoc(collection(db,"projects"),{
+   assignedUid:uid,
+   assignedName:member.name,
+   title:$("newProjectTitle").value.trim(),
+   description:$("newProjectDescription").value.trim(),
+   points,
+   status:"pending",
+   dueDate:$("newProjectDue").value||"",
+   createdAt:serverTimestamp(),
+   createdBy:user.uid
+  });
+
+  showMsg("portalMessage","Project successfully assigned.");
+
+  e.target.reset();
+  await loadData();
+
+ }catch(err){
+  showMsg("portalMessage",errorText(err),"error");
+ }finally{
+  btn.disabled=false;
+ }
+});
+
+/* PUBLISH EVENT */
+$("eventForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+
+ const btn=e.submitter;
+ btn.disabled=true;
+
+ try{
+  if(!isAdmin())throw Error("Administrator access required.");
+
+  await addDoc(collection(db,"events"),{
+   name:$("newEventName").value.trim(),
+   description:$("newEventDescription").value.trim(),
+   date:$("newEventDate").value||"",
+   createdAt:serverTimestamp(),
+   createdBy:user.uid
+  });
+
+  showMsg("portalMessage","Event published successfully.");
+
+  e.target.reset();
+  await loadData();
+
+ }catch(err){
+  showMsg("portalMessage",errorText(err),"error");
+ }finally{
+  btn.disabled=false;
+ }
+});
+
+/* PROJECT ACTIONS */
+$("projectList").addEventListener("click",async e=>{
+ const statusButton=e.target.closest("[data-status]");
+ const submitButton=e.target.closest("[data-submit]");
+
+ try{
+
+  /* ADMIN: UPDATE PROJECT */
+  if(statusButton&&isAdmin()){
+
+   const id=statusButton.dataset.status;
+   const next=statusButton.dataset.next;
+   const project=projects.find(p=>p.id===id);
+
+   if(!project)return;
+
+   if(next==="completed"){
+
+    await runTransaction(db,async tx=>{
+
+     const projectRef=doc(db,"projects",id);
+     const memberRef=doc(db,"members",project.assignedUid);
+
+     const [projectSnap,memberSnap]=await Promise.all([
+      tx.get(projectRef),
+      tx.get(memberRef)
+     ]);
+
+     if(!projectSnap.exists()||!memberSnap.exists())
+      throw Error("Project or member not found.");
+
+     const current=projectSnap.data();
+
+     if(current.status==="completed")return;
+
+     tx.update(projectRef,{
+      status:"completed",
+      completedAt:serverTimestamp(),
+      updatedAt:serverTimestamp()
+     });
+
+     tx.update(memberRef,{
+      points:Number(memberSnap.data().points||0)+Number(current.points||0)
+     });
+
+    });
+
+    showMsg("portalMessage","Project completed. Points awarded.");
+
+   }else{
+
+    await updateDoc(doc(db,"projects",id),{
+     status:next,
+     updatedAt:serverTimestamp()
+    });
+
+    showMsg("portalMessage","Project status updated.");
+   }
+
+   await loadData();
+  }
+
+  /* MEMBER: SUBMIT PROJECT */
+  else if(submitButton&&!isAdmin()){
+
+   await updateDoc(
+    doc(db,"projects",submitButton.dataset.submit),
+    {
+     status:"submitted",
+     submittedAt:serverTimestamp()
+    }
+   );
+
+   showMsg("portalMessage","Project submitted for review.");
+   await loadData();
+  }
+
+ }catch(err){
+  showMsg("portalMessage",errorText(err),"error");
+ }
+});
+
+/* AUTHENTICATION STATE */
+onAuthStateChanged(auth,async currentUser=>{
+
+ user=currentUser||null;
+ profile=null;
+
+ members=[];
+ projects=[];
+ events=[];
+
+ document.body.classList.remove("is-admin");
+
+ if(!currentUser){
+  screen("login");
+  return;
+ }
+
+ try{
+
+  await loadProfile(currentUser);
+
+  screen("portal");
+  showTab("dashboard");
+
+  await loadData();
+
+ }catch(err){
+
+  console.error("Authentication/profile error:",err);
+
+  showMsg("loginMessage",errorText(err),"error");
+
+  await signOut(auth);
+
+  screen("login");
+ }
+});
+</script>
+</body>
+</html>
