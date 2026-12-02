@@ -1,34 +1,34 @@
-import {
-  initializeApp
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
 
 import {
   getAuth,
-  createUserWithEmailAndPassword,
+  onAuthStateChanged,
   signInWithEmailAndPassword,
-  signInWithPopup,
+  createUserWithEmailAndPassword,
   GoogleAuthProvider,
-  signOut,
+  signInWithPopup,
   sendPasswordResetEmail,
-  onAuthStateChanged
+  signOut
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
 
 import {
   getFirestore,
   doc,
-  setDoc,
   getDoc,
+  setDoc,
+  addDoc,
   collection,
   query,
   where,
-  getDocs,
   orderBy,
-  limit
+  getDocs,
+  updateDoc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
 
-/* ==========================================
-   FIREBASE
-========================================== */
+// OFFICIAL IGMA ADMIN EMAIL
+const ADMIN_EMAIL = "jamesgabriel.magtoto@smcb.igma.edu";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBvEnJquBEjVr3-jriDFia40Od7wkNtdd0",
@@ -42,923 +42,487 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-
-const ADMIN_EMAIL = "jamesgabriel.magtoto@smcb.igma.edu";
+const googleProvider = new GoogleAuthProvider();
 
 const $ = id => document.getElementById(id);
 
-/* ==========================================
-   HELPERS
-========================================== */
+let user = null;
+let profile = null;
+let projects = [];
+let ranks = [];
+let updates = [];
 
-function msg(text) {
-  $("message").textContent = text;
+const isAdmin = () =>
+  user?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+function showMessage(text, error = true) {
+  $("msg").textContent = text;
+  $("msg").style.color = error ? "#a33" : "#167b61";
 }
 
-function esc(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
+function showToast(text) {
+  $("toast").textContent = text;
+  $("toast").style.display = "block";
+  setTimeout(() => $("toast").style.display = "none", 3500);
+}
+
+function errorText(error) {
+  const messages = {
+    "auth/invalid-credential": "Email or password is incorrect.",
+    "auth/user-not-found": "No account found. Choose Request account.",
+    "auth/email-already-in-use": "This email already has an account. Sign in instead.",
+    "auth/weak-password": "Password must be at least 6 characters.",
+    "auth/unauthorized-domain": "Add this website domain in Firebase Authentication > Settings > Authorized domains.",
+    "auth/operation-not-allowed": "Enable this sign-in provider in Firebase Authentication.",
+    "permission-denied": "Firestore denied this action. Check your Firestore rules."
+  };
+
+  return messages[error.code] || error.message || "Something went wrong.";
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"]/g, c => ({
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[char]));
+    '"': "&quot;"
+  }[c]));
 }
 
-function firstName(name) {
-  return String(name || "Member")
-    .trim()
-    .split(/\s+/)[0];
-}
+async function ensureMember(account) {
+  const ref = doc(db, "members", account.uid);
+  const snapshot = await getDoc(ref);
 
-function getMemberName(user, member) {
-  return member.displayName ||
-    user.displayName ||
-    user.email?.split("@")[0] ||
-    "Member";
-}
+  if (!snapshot.exists()) {
+    await setDoc(ref, {
+      uid: account.uid,
+      email: account.email || "",
+      name: account.displayName || account.email.split("@")[0],
+      department: "Unassigned",
+      role: "member",
+      approved: false,
+      points: 0,
+      createdAt: serverTimestamp()
+    });
 
-function dateToTimestamp(date) {
-
-  if (!date) return 0;
-
-  if (date.seconds) {
-    return date.seconds * 1000;
+    return { approved: false };
   }
 
-  if (typeof date.toDate === "function") {
-    return date.toDate().getTime();
-  }
-
-  const converted = new Date(date).getTime();
-
-  return isNaN(converted) ? 0 : converted;
+  return snapshot.data();
 }
 
-function formatDate(date) {
-
-  const timestamp = dateToTimestamp(date);
-
-  if (!timestamp) return "RECENTLY";
-
-  return new Date(timestamp).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric"
-  }).toUpperCase();
-}
-
-function isCompleted(status) {
-
-  const value = String(status || "").toLowerCase().trim();
-
-  return [
-    "completed",
-    "complete",
-    "done",
-    "finished"
-  ].includes(value);
-}
-
-function getProgress(project) {
-
-  if (isCompleted(project.status)) {
-    return 100;
-  }
-
-  let progress = Number(
-    project.progress ??
-    project.percentage ??
-    0
-  );
-
-  return Math.max(0, Math.min(100, progress));
-}
-
-function getStatus(status) {
-
-  const value = String(status || "In Progress")
-    .toLowerCase()
-    .trim();
-
-  if (isCompleted(value)) return "COMPLETED";
-  if (value.includes("review")) return "FOR REVIEW";
-  if (value.includes("pending")) return "PENDING";
-  if (value.includes("cancel")) return "CANCELLED";
-
-  return "IN PROGRESS";
-}
-
-/* ==========================================
-   NAVIGATION
-========================================== */
-
-function openPage(pageId) {
-
-  document.querySelectorAll(".content-page").forEach(page => {
-    page.classList.remove("active");
-  });
-
-  const page = $(pageId);
-
-  if (page) {
-    page.classList.add("active");
-  }
-
-  document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
-
-    button.classList.toggle(
-      "active",
-      button.dataset.page === pageId
-    );
-
-  });
-
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-}
-
-document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
-
-  button.onclick = () => {
-    openPage(button.dataset.page);
-  };
-
-});
-
-document.querySelectorAll("[data-goto]").forEach(button => {
-
-  button.onclick = () => {
-    openPage(button.dataset.goto);
-  };
-
-});
-
-$("profileShortcut").onclick = () => {
-  openPage("profile-page");
-};
-
-/* ==========================================
-   SIGN IN
-========================================== */
-
-$("signin").onclick = async () => {
+// EMAIL AND PASSWORD LOGIN
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  showMessage("Signing in…", false);
 
   try {
-
-    msg("Signing in...");
-
     await signInWithEmailAndPassword(
       auth,
       $("email").value.trim(),
       $("password").value
     );
-
-    msg("");
-
   } catch (error) {
+    showMessage(errorText(error));
+  }
+});
 
-    msg("Sign-in error: " + error.message);
+// REQUEST A MEMBER ACCOUNT
+$("request").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
 
+  if (!email || password.length < 6) {
+    showMessage("Enter your email and a password with at least 6 characters.");
+    return;
   }
 
-};
-
-/* ==========================================
-   REQUEST ACCOUNT
-========================================== */
-
-$("register").onclick = async () => {
-
   try {
-
-    const email = $("email").value.trim();
-    const password = $("password").value;
-
-    if (!email || !password) {
-      msg("Enter your email and password.");
-      return;
-    }
-
-    msg("Creating account...");
-
-    const credential = await createUserWithEmailAndPassword(
-      auth,
-      email,
-      password
-    );
-
-    await setDoc(
-      doc(db, "members", credential.user.uid),
-      {
-        email: credential.user.email,
-        displayName: credential.user.displayName || "",
-        department: "",
-        role: "member",
-        approved: false,
-        points: 0,
-        createdAt: new Date()
-      }
-    );
-
-    msg("Account created. Awaiting admin approval.");
-
-  } catch (error) {
-
-    msg("Registration error: " + error.message);
-
-  }
-
-};
-
-/* ==========================================
-   GOOGLE SIGN-IN
-========================================== */
-
-$("google").onclick = async () => {
-
-  try {
-
-    msg("Opening Google sign-in...");
-
-    const provider = new GoogleAuthProvider();
-
-    const credential = await signInWithPopup(
-      auth,
-      provider
-    );
-
-    const memberRef = doc(
-      db,
-      "members",
-      credential.user.uid
-    );
-
-    const snapshot = await getDoc(memberRef);
-
-    if (!snapshot.exists()) {
-
-      await setDoc(memberRef, {
-        email: credential.user.email,
-        displayName: credential.user.displayName || "",
-        department: "",
-        role: "member",
-        approved: false,
-        points: 0,
-        createdAt: new Date()
-      });
-
-    }
-
-    msg("");
-
-  } catch (error) {
-
-    msg("Google sign-in error: " + error.message);
-
-  }
-
-};
-
-/* ==========================================
-   PASSWORD RESET
-========================================== */
-
-$("reset").onclick = async () => {
-
-  try {
-
-    const email = $("email").value.trim();
-
-    if (!email) {
-      msg("Enter your email address first.");
-      return;
-    }
-
-    await sendPasswordResetEmail(auth, email);
-
-    msg("Password reset email sent. Check your inbox.");
-
-  } catch (error) {
-
-    msg("Reset error: " + error.message);
-
-  }
-
-};
-
-/* ==========================================
-   LOG OUT
-========================================== */
-
-$("logout").onclick = async () => {
-
-  try {
-
+    const account = await createUserWithEmailAndPassword(auth, email, password);
+    await ensureMember(account.user);
     await signOut(auth);
 
-    openPage("overview-page");
-
+    showMessage("Account request submitted. Wait for admin approval.", false);
   } catch (error) {
-
-    msg("Logout error: " + error.message);
-
+    showMessage(errorText(error));
   }
-
 };
 
-/* ==========================================
-   PROFILE
-========================================== */
-
-function loadProfile(user, member) {
-
-  const name = getMemberName(user, member);
-  const initial = firstName(name).charAt(0).toUpperCase();
-
-  $("headerName").textContent = name;
-
-  $("headerDepartment").textContent =
-    member.department || "Department not assigned";
-
-  $("avatar").textContent = initial;
-
-  $("profileAvatar").textContent = initial;
-
-  $("profileName").textContent = name;
-
-  $("profileEmail").textContent =
-    member.email || user.email || "—";
-
-  $("profileDept").textContent =
-    member.department || "Not assigned";
-
-  $("profileStatus").textContent =
-    member.approved ? "Approved" : "Awaiting approval";
-
-  $("profileRole").textContent =
-    member.role || "Member";
-
-  $("profilePoints").textContent =
-    Number(member.points || 0).toLocaleString();
-
-  $("departmentName").textContent =
-    member.department || "Department not assigned";
-
-  $("departmentDescription").textContent =
-    member.department
-      ? `You are part of ${member.department}. Explore your department's contributions, projects, and team rankings.`
-      : "Your department has not yet been assigned. Please wait for the administrator to update your account.";
-
-  $("welcomeName").textContent =
-    firstName(name).toUpperCase() + ".";
-
-}
-
-/* ==========================================
-   PROJECT CARD
-========================================== */
-
-function projectCard(project) {
-
-  const completed = isCompleted(project.status);
-  const progress = getProgress(project);
-
-  const title = esc(project.title || "Untitled project");
-
-  const department = esc(
-    project.department ||
-    project.category ||
-    project.type ||
-    "Creative Project"
-  );
-
-  const points = Number(project.points || 0);
-
-  const status = getStatus(project.status);
-
-  const date = formatDate(
-    project.completedAt ||
-    project.updatedAt ||
-    project.createdAt
-  );
-
-  const progressLabel = completed
-    ? "Project complete"
-    : esc(project.description || "Next: continue working");
-
-  return `
-    <div class="project-card">
-
-      <div class="project-meta">
-
-        <span class="project-status">
-          ${status}${completed ? " · " + date : ""}
-        </span>
-
-        <span class="project-points">
-          +${points} pts
-        </span>
-
-      </div>
-
-      <h3>${title}</h3>
-
-      <p>${department}</p>
-
-      <div class="progress-bar">
-        <div
-          class="progress-fill"
-          style="width:${progress}%"
-        ></div>
-      </div>
-
-      <div class="progress-text">
-        <span>${progressLabel}</span>
-        <span>${progress}%</span>
-      </div>
-
-    </div>
-  `;
-}
-
-/* ==========================================
-   PROJECTS
-========================================== */
-
-async function loadProjects(user, member) {
-
+// GOOGLE LOGIN
+$("google").onclick = async () => {
   try {
-
-    const projectQuery = query(
-      collection(db, "projects"),
-      where("memberUid", "==", user.uid)
-    );
-
-    const snapshot = await getDocs(projectQuery);
-
-    const projects = snapshot.docs.map(docSnap => ({
-      id: docSnap.id,
-      ...docSnap.data()
-    }));
-
-    projects.sort((a, b) => {
-
-      const dateA = dateToTimestamp(
-        a.updatedAt || a.createdAt
-      );
-
-      const dateB = dateToTimestamp(
-        b.updatedAt || b.createdAt
-      );
-
-      return dateB - dateA;
-
-    });
-
-    const completed = projects.filter(project =>
-      isCompleted(project.status)
-    );
-
-    const ongoing = projects.filter(project =>
-      !isCompleted(project.status)
-    );
-
-    $("completedCount").textContent =
-      completed.length;
-
-    $("progressCount").textContent =
-      ongoing.length;
-
-    $("totalPoints").textContent =
-      Number(member.points || 0).toLocaleString();
-
-    // OVERVIEW: four latest projects
-    const latest = projects.slice(0, 4);
-
-    if (!latest.length) {
-
-      $("projects").innerHTML = `
-        <div class="project-card">
-          <h3>No projects yet</h3>
-          <p>Your assigned projects will appear here.</p>
-        </div>
-      `;
-
-    } else {
-
-      $("projects").innerHTML =
-        latest.map(projectCard).join("");
-
-    }
-
-    // FULL PROJECTS PAGE
-    if (!projects.length) {
-
-      $("allProjects").innerHTML = `
-        <div class="project-card">
-          <h3>No projects assigned</h3>
-          <p>Check back when your department assigns projects.</p>
-        </div>
-      `;
-
-    } else {
-
-      $("allProjects").innerHTML =
-        projects.map(projectCard).join("");
-
-    }
-
+    showMessage("Opening Google sign-in…", false);
+    await signInWithPopup(auth, googleProvider);
   } catch (error) {
-
-    console.error("Project error:", error);
-
-    $("projects").innerHTML = `
-      <div class="project-card">
-        <h3>Unable to load projects</h3>
-        <p>Please check your connection.</p>
-      </div>
-    `;
-
-    $("allProjects").textContent =
-      "Unable to load projects.";
-
+    showMessage(errorText(error));
   }
+};
 
-}
+// PASSWORD RESET
+$("reset").onclick = async () => {
+  const email = $("email").value.trim();
 
-/* ==========================================
-   LEADERBOARD
-========================================== */
-
-function leaderRow(member, index, currentUid) {
-
-  const rankClass =
-    index === 0 ? "first" :
-    index === 1 ? "second" :
-    index === 2 ? "third" : "";
-
-  const isMe = member.uid === currentUid;
-
-  return `
-    <div class="leader-row">
-
-      <div class="leader-left">
-
-        <div class="rank ${rankClass}">
-          ${index + 1}
-        </div>
-
-        <div>
-
-          <div class="leader-name">
-            ${esc(member.displayName || member.email || "Member")}
-            ${isMe ? " · YOU" : ""}
-          </div>
-
-          <div class="leader-department">
-            ${esc(member.department || "Member")}
-          </div>
-
-        </div>
-
-      </div>
-
-      <div class="leader-points">
-        ${Number(member.points || 0).toLocaleString()} pts
-      </div>
-
-    </div>
-  `;
-}
-
-async function loadLeaderboard(member, user) {
-
-  if (!member.department) {
-
-    $("leaderboard").innerHTML =
-      "<p>Your department has not yet been assigned.</p>";
-
-    $("fullLeaderboard").innerHTML =
-      "<p>Your department has not yet been assigned.</p>";
-
-    $("departmentLeaderboard").innerHTML =
-      "<p>Your department has not yet been assigned.</p>";
-
-    $("rankValue").textContent = "—";
-
+  if (!email) {
+    showMessage("Enter your email first.");
     return;
   }
 
   try {
-
-    const membersQuery = query(
-      collection(db, "members"),
-      where("department", "==", member.department),
-      where("approved", "==", true)
-    );
-
-    const snapshot = await getDocs(membersQuery);
-
-    const members = snapshot.docs.map(docSnap => ({
-      uid: docSnap.id,
-      ...docSnap.data()
-    }));
-
-    members.sort((a, b) =>
-      Number(b.points || 0) - Number(a.points || 0)
-    );
-
-    const rank = members.findIndex(person =>
-      person.uid === user.uid
-    ) + 1;
-
-    $("rankValue").textContent =
-      rank > 0 ? "#" + rank : "—";
-
-    if (!members.length) {
-
-      const empty = "<p>No leaderboard entries yet.</p>";
-
-      $("leaderboard").innerHTML = empty;
-      $("fullLeaderboard").innerHTML = empty;
-      $("departmentLeaderboard").innerHTML = empty;
-
-      return;
-    }
-
-    // Overview: top 5
-    $("leaderboard").innerHTML =
-      members.slice(0, 5)
-        .map((person, index) =>
-          leaderRow(person, index, user.uid)
-        )
-        .join("");
-
-    // Full ranking
-    $("fullLeaderboard").innerHTML =
-      members.map((person, index) =>
-        leaderRow(person, index, user.uid)
-      ).join("");
-
-    // Department ranking
-    $("departmentLeaderboard").innerHTML =
-      members.map((person, index) =>
-        leaderRow(person, index, user.uid)
-      ).join("");
-
+    await sendPasswordResetEmail(auth, email);
+    showMessage("Password reset email sent. Check your inbox.", false);
   } catch (error) {
-
-    console.error("Leaderboard error:", error);
-
-    $("leaderboard").innerHTML =
-      "<p>Unable to load leaderboard.</p>";
-
-    $("fullLeaderboard").innerHTML =
-      "<p>Unable to load leaderboard.</p>";
-
-    $("departmentLeaderboard").innerHTML =
-      "<p>Unable to load leaderboard.</p>";
-
+    showMessage(errorText(error));
   }
+};
 
+$("logout").onclick = () => signOut(auth);
+
+// NAVIGATION
+document.querySelectorAll("[data-page]").forEach(button => {
+  button.onclick = () => goToPage(button.dataset.page);
+});
+
+document.querySelectorAll("[data-goto]").forEach(button => {
+  button.onclick = () => goToPage(button.dataset.goto);
+});
+
+function goToPage(page) {
+  document.querySelectorAll(".page").forEach(section => {
+    section.classList.remove("active");
+  });
+
+  $(page).classList.add("active");
+
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
 }
 
-/* ==========================================
-   ANNOUNCEMENTS
-========================================== */
+// AUTHENTICATION STATE
+onAuthStateChanged(auth, async account => {
+  user = account;
 
-async function loadUpdates() {
-
-  try {
-
-    const announcementsQuery = query(
-      collection(db, "announcements"),
-      orderBy("createdAt", "desc"),
-      limit(5)
-    );
-
-    const snapshot = await getDocs(announcementsQuery);
-
-    if (snapshot.empty) {
-
-      $("updates").innerHTML = `
-        <div class="update-item">
-          <div class="update-date">WELCOME</div>
-          <h3>Welcome to IgMa+ Portal</h3>
-          <p>Your department updates will appear here.</p>
-        </div>
-      `;
-
-      return;
-    }
-
-    $("updates").innerHTML = snapshot.docs.map(docSnap => {
-
-      const announcement = docSnap.data();
-
-      return `
-        <div class="update-item">
-
-          <div class="update-date">
-            ${formatDate(announcement.createdAt)}
-          </div>
-
-          <h3>
-            ${esc(announcement.title || "Announcement")}
-          </h3>
-
-          <p>
-            ${esc(announcement.message || announcement.description || "")}
-          </p>
-
-        </div>
-      `;
-
-    }).join("");
-
-  } catch (error) {
-
-    console.warn("Announcements unavailable:", error);
-
-    $("updates").innerHTML = `
-      <div class="update-item">
-        <div class="update-date">IGMA+</div>
-        <h3>Welcome to your member portal</h3>
-        <p>Department updates will appear here.</p>
-      </div>
-    `;
-
-  }
-
-}
-
-/* ==========================================
-   AUTH STATE
-========================================== */
-
-onAuthStateChanged(auth, async user => {
-
-  if (!user) {
-
-    $("auth").style.display = "flex";
-    $("dashboard").classList.remove("active");
-
-    openPage("overview-page");
-
+  if (!account) {
+    $("login").style.display = "grid";
+    $("app").style.display = "none";
     return;
   }
 
-  $("auth").style.display = "none";
-  $("dashboard").classList.add("active");
-
   try {
+    profile = await ensureMember(account);
 
-    const memberRef = doc(
-      db,
-      "members",
-      user.uid
-    );
-
-    const memberSnap = await getDoc(memberRef);
-
-    // CREATE MEMBER IF MISSING
-    if (!memberSnap.exists()) {
-
-      const newMember = {
-        email: user.email,
-        displayName: user.displayName || "",
-        department: "",
-        role: "member",
-        approved: false,
-        points: 0,
-        createdAt: new Date()
-      };
-
-      await setDoc(memberRef, newMember);
-
-      loadProfile(user, newMember);
-
-      $("contributionMessage").textContent =
-        "Welcome to IgMa+!";
-
-      $("completedCount").textContent = "0";
-      $("progressCount").textContent = "0";
-      $("totalPoints").textContent = "0";
-
-      $("projects").innerHTML = `
-        <div class="project-card">
-          <h3>Awaiting approval</h3>
-          <p>Your projects will appear after your account is approved.</p>
-        </div>
-      `;
-
-      $("allProjects").textContent =
-        "Projects will be available after approval.";
-
-      $("leaderboard").textContent =
-        "Available after approval.";
-
-      $("fullLeaderboard").textContent =
-        "Available after approval.";
-
-      $("departmentLeaderboard").textContent =
-        "Available after approval.";
-
-      await loadUpdates();
-
+    if (!profile.approved && !isAdmin()) {
+      await signOut(auth);
+      showMessage("Your account is pending admin approval. Please check back later.", false);
       return;
     }
 
-    const member = memberSnap.data();
+    $("login").style.display = "none";
+    $("app").style.display = "block";
+    $("admin").style.display = isAdmin() ? "block" : "none";
 
-    // PROFILE
-    loadProfile(user, member);
+    const displayName = profile.name || account.email.split("@")[0];
 
-    const isAdmin =
-      user.email === ADMIN_EMAIL;
+    $("name").textContent = displayName.split(" ")[0].toUpperCase() + ".";
+    $("userPill").textContent =
+      displayName + " · " + (profile.department || "Member");
 
-    // APPROVAL CHECK
-    if (!member.approved && !isAdmin) {
+    $("deptSubtitle").textContent = profile.department || "Department";
 
-      $("contributionMessage").textContent =
-        "Your account is awaiting approval.";
+    await refreshPortal();
 
-      $("completedCount").textContent = "0";
-      $("progressCount").textContent = "0";
+  } catch (error) {
+    await signOut(auth);
+    showMessage(errorText(error));
+  }
+});
 
-      $("totalPoints").textContent =
-        Number(member.points || 0).toLocaleString();
-
-      $("projects").innerHTML = `
-        <div class="project-card">
-          <h3>Account pending approval</h3>
-          <p>Your administrator will approve your account before projects become available.</p>
-        </div>
-      `;
-
-      $("allProjects").textContent =
-        "Projects will be available after approval.";
-
-      $("leaderboard").textContent =
-        "Available after approval.";
-
-      $("fullLeaderboard").textContent =
-        "Available after approval.";
-
-      $("departmentLeaderboard").textContent =
-        "Available after approval.";
-
-      $("adminnote").textContent = "";
-
-      await loadUpdates();
-
-      return;
-    }
-
-    // ADMIN IDENTIFICATION
-    if (isAdmin) {
-
-      $("adminnote").textContent =
-        "Administrator account recognized.";
-
-    } else {
-
-      $("adminnote").textContent = "";
-
-    }
-
-    // PERSONAL GREETING
-    const name = getMemberName(user, member);
-
-    $("contributionMessage").textContent =
-      "You're making things happen, " + firstName(name) + ".";
-
-    // LOAD DASHBOARD CONTENT
+// LOAD PORTAL DATA
+async function refreshPortal() {
+  const [projectSnapshot, rankSnapshot, announcementSnapshot] =
     await Promise.all([
-      loadProjects(user, member),
-      loadLeaderboard(member, user),
-      loadUpdates()
+      getDocs(query(
+        collection(db, "projects"),
+        where("memberUid", "==", user.uid)
+      )),
+      getDocs(query(
+        collection(db, "leaderboard"),
+        orderBy("points", "desc")
+      )),
+      getDocs(query(
+        collection(db, "announcements"),
+        orderBy("createdAt", "desc")
+      ))
     ]);
 
-  } catch (error) {
+  projects = projectSnapshot.docs.map(d => ({
+    id: d.id,
+    ...d.data()
+  }));
 
-    console.error("Dashboard error:", error);
+  ranks = rankSnapshot.docs.map(d => d.data());
+  updates = announcementSnapshot.docs.map(d => d.data());
 
-    $("projects").innerHTML = `
-      <div class="project-card">
-        <h3>Something went wrong</h3>
-        <p>Unable to load your dashboard data.</p>
-      </div>
-    `;
+  renderPortal();
 
-    $("leaderboard").textContent =
-      "Unable to load leaderboard.";
-
-    $("profileName").textContent =
-      "Unable to load profile.";
-
+  if (isAdmin()) {
+    await loadPendingMembers();
   }
+}
 
-});
+// PROJECT CARD
+function projectCard(project) {
+  const completed = project.status === "completed";
+
+  const percentage = Math.min(
+    100,
+    Math.max(0, Number(project.progress) || (completed ? 100 : 0))
+  );
+
+  return `
+    <article class="project">
+      <div>
+        <div class="meta">
+          ${completed ? "COMPLETED" : "IN PROGRESS"}
+        </div>
+        <h3>${escapeHTML(project.title)}</h3>
+        <p>
+          ${escapeHTML(project.department || "IgMa")}
+          · ${escapeHTML(project.category || "Project")}
+        </p>
+        <div class="bar">
+          <span style="width:${percentage}%"></span>
+        </div>
+      </div>
+      <div class="foot">
+        <span>${escapeHTML(project.nextStep || (completed ? "Project complete" : "In progress"))}</span>
+        <b>+${Number(project.points) || 0} pts · ${percentage}%</b>
+      </div>
+    </article>
+  `;
+}
+
+// LEADERBOARD ROW
+function rankRow(member, index) {
+  return `
+    <div class="rank">
+      <div class="ranknum">${index + 1}</div>
+      <div>
+        <div class="rname">
+          ${escapeHTML(member.name || "Member")}
+          ${member.uid === user.uid ? " · YOU" : ""}
+        </div>
+        <div class="dept">${escapeHTML(member.department || "Department")}</div>
+      </div>
+      <div class="pts">${Number(member.points) || 0} pts</div>
+    </div>
+  `;
+}
+
+// DISPLAY ALL DATA
+function renderPortal() {
+  const completed = projects.filter(p => p.status === "completed").length;
+
+  $("done").textContent = completed;
+  $("progress").textContent = projects.length - completed;
+  $("points").textContent = Number(profile.points) || 0;
+
+  $("projectCards").innerHTML =
+    projects.slice(0, 4).map(projectCard).join("") ||
+    '<div class="panel">No projects assigned yet.</div>';
+
+  $("allProjects").innerHTML =
+    projects.map(projectCard).join("") ||
+    '<div class="panel">No projects assigned yet.</div>';
+
+  $("topRanks").innerHTML =
+    ranks.slice(0, 5).map(rankRow).join("") ||
+    "No leaderboard entries yet.";
+
+  $("allRanks").innerHTML =
+    ranks.map(rankRow).join("") ||
+    "No leaderboard entries yet.";
+
+  const departmentRanks = ranks.filter(member =>
+    (member.department || "").toLowerCase() ===
+    (profile.department || "").toLowerCase()
+  );
+
+  $("deptRanks").innerHTML =
+    departmentRanks.map(rankRow).join("") ||
+    "No department standings yet.";
+
+  const myPosition = ranks.findIndex(member => member.uid === user.uid);
+
+  $("myRank").textContent =
+    myPosition < 0
+      ? "Your rank will appear when published."
+      : "Your overall rank: #" + (myPosition + 1);
+
+  $("updates").innerHTML = updates.slice(0, 4).map(item => `
+    <div class="announce">
+      <small>${escapeHTML(item.dateLabel || "IGMA UPDATE")}</small>
+      <b>${escapeHTML(item.title)}</b>
+      <p>${escapeHTML(item.body)}</p>
+    </div>
+  `).join("") || "No announcements yet.";
+}
+
+// ADMIN: LOAD PENDING MEMBERS
+async function loadPendingMembers() {
+  try {
+    const snapshot = await getDocs(query(
+      collection(db, "members"),
+      where("approved", "==", false)
+    ));
+
+    const pending = snapshot.docs
+      .map(d => ({ uid: d.id, ...d.data() }))
+      .filter(member => member.uid !== user.uid);
+
+    $("pending").innerHTML = pending.length
+      ? `
+        <table>
+          <tr><th>Member</th><th>UID</th><th>Action</th></tr>
+          ${pending.map(member => `
+            <tr>
+              <td>
+                ${escapeHTML(member.name)}
+                <br>${escapeHTML(member.email)}
+              </td>
+              <td>${escapeHTML(member.uid)}</td>
+              <td>
+                <button class="btn primary"
+                  data-approve="${escapeHTML(member.uid)}"
+                  data-name="${escapeHTML(member.name)}">
+                  Approve
+                </button>
+              </td>
+            </tr>
+          `).join("")}
+        </table>
+      `
+      : "No pending requests.";
+
+    document.querySelectorAll("[data-approve]").forEach(button => {
+      button.onclick = () =>
+        approveMember(button.dataset.approve, button.dataset.name);
+    });
+
+  } catch (error) {
+    $("pending").textContent = errorText(error);
+  }
+}
+
+// ADMIN: APPROVE MEMBER
+async function approveMember(uid, name) {
+  const department = prompt(
+    "Assign department for " + name + ":",
+    "Creative"
+  );
+
+  if (department === null) return;
+
+  try {
+    const memberRef = doc(db, "members", uid);
+    const snapshot = await getDoc(memberRef);
+
+    await updateDoc(memberRef, {
+      approved: true,
+      department
+    });
+
+    const member = snapshot.data();
+
+    await setDoc(doc(db, "leaderboard", uid), {
+      uid,
+      name: member.name || member.email,
+      department,
+      points: Number(member.points) || 0,
+      updatedAt: serverTimestamp()
+    });
+
+    showToast("Member approved.");
+
+    await loadPendingMembers();
+    await refreshPortal();
+
+  } catch (error) {
+    showToast(errorText(error));
+  }
+}
+
+$("refresh").onclick = loadPendingMembers;
+
+// ADMIN: ASSIGN PROJECT
+$("projectForm").onsubmit = async event => {
+  event.preventDefault();
+
+  try {
+    const uid = $("pUid").value.trim();
+    const memberSnapshot = await getDoc(doc(db, "members", uid));
+
+    if (!memberSnapshot.exists()) {
+      throw new Error("Member UID not found.");
+    }
+
+    const project = {
+      memberUid: uid,
+      title: $("pTitle").value.trim(),
+      department: $("pDept").value.trim(),
+      category: $("pCategory").value.trim(),
+      status: $("pStatus").value,
+      progress: Number($("pProgress").value) || 0,
+      points: Number($("pPoints").value) || 0,
+      nextStep: $("pNext").value.trim(),
+      createdAt: serverTimestamp()
+    };
+
+    await addDoc(collection(db, "projects"), project);
+
+    if (project.status === "completed" && project.points > 0) {
+      const member = memberSnapshot.data();
+      const total = (Number(member.points) || 0) + project.points;
+
+      await updateDoc(doc(db, "members", uid), {
+        points: total
+      });
+
+      await setDoc(doc(db, "leaderboard", uid), {
+        uid,
+        name: member.name || member.email,
+        department: member.department || project.department,
+        points: total,
+        updatedAt: serverTimestamp()
+      });
+    }
+
+    event.target.reset();
+    showToast("Project saved.");
+    await refreshPortal();
+
+  } catch (error) {
+    showToast(errorText(error));
+  }
+};
+
+// ADMIN: PUBLISH ANNOUNCEMENT
+$("announcementForm").onsubmit = async event => {
+  event.preventDefault();
+
+  try {
+    await addDoc(collection(db, "announcements"), {
+      title: $("aTitle").value.trim(),
+      body: $("aBody").value.trim(),
+      dateLabel: $("aDate").value || new Date().toLocaleDateString(),
+      createdAt: serverTimestamp()
+    });
+
+    event.target.reset();
+    showToast("Announcement published.");
+    await refreshPortal();
+
+  } catch (error) {
+    showToast(errorText(error));
+  }
+};
